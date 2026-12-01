@@ -1,0 +1,29 @@
+{
+  "name": "callback-request-form-universal",
+  "version": "1.1.0",
+  "description": "Universal Callback Request Form with Admin Dashboard, Visitor Analytics, Content Editor, Anti-Bot Defense & Email/SMTP Notifications (Vercel, Netlify, Zeabur, Azure & Node.js ready)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  },
+  "engines": {
+    "node": ">=18.x"
+  },
+  "keywords": [
+    "vercel",
+    "netlify",
+    "zeabur",
+    "nodejs",
+    "callback-form",
+    "anti-bot",
+    "admin-dashboard",
+    "smtp",
+    "mailtrap"
+  ],
+  "author": "",
+  "license": "MIT"
+}

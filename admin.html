@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard &mdash; Callback Form Manager</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    :root {
+        --primary: #0070ba;
+        --primary-dark: #003087;
+        --primary-light: #e6f2fb;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --purple: #8b5cf6;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+    }
+
+    .brand-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .badge-admin {
+        font-size: 11px;
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .badge-db {
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s ease;
+    }
+    .badge-db.connected {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+    }
+    .badge-db.warning {
+        background: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fcd34d;
+        animation: pulseBadge 2.5s infinite;
+    }
+    @keyframes pulseBadge {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); }
+    }
+
+    .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+    }
+    .btn-primary:hover { background: #005ea6; }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #334155;
+        border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-danger {
+        background: #fee2e2;
+        color: var(--danger);
+    }
+    .btn-danger:hover { background: #fecaca; }
+
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    /* MAIN CONTAINER & TABS */
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px 16px 60px;
+    }
+
+    .tabs {
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+        overflow-x: auto;
+    }
+
+    .tab-btn {
+        padding: 12px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .tab-btn.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+    }
+
+    .tab-pane {
+        display: none;
+    }
+    .tab-pane.active {
+        display: block;
+    }
+
+    /* STATS ROW */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px 20px;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+
+    .stat-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    /* TABLE CARD */
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        margin-bottom: 24px;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    /* FILTERS */
+    .filters-bar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 240px;
+        padding: 9px 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .search-input:focus {
+        border-color: var(--primary);
+    }
+
+    .filter-select {
+        padding: 9px 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+        background: var(--surface);
+        outline: none;
+    }
+
+    /* LEADS TABLE */
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: left;
+    }
+
+    th {
+        background: #f8fafc;
+        padding: 12px 14px;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    tr:hover {
+        background: #f8fafc;
+    }
+
+    /* BADGES */
+    .status-badge {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+    .status-new { background: #dbeafe; color: #1e40af; }
+    .status-in_progress { background: #fef3c7; color: #92400e; }
+    .status-contacted { background: #ede9fe; color: #5b21b6; }
+    .status-resolved { background: #d1fae5; color: #065f46; }
+    .status-spam { background: #fee2e2; color: #991b1b; }
+
+    /* FORM EDITOR GRID */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.15s;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0,112,186,0.1);
+    }
+
+    textarea {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .help-text {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 4px;
+    }
+
+    /* LOGO PREVIEW BOX */
+    .logo-preview-box {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        margin-top: 8px;
+    }
+
+    .logo-preview-badge {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 24px;
+        overflow: hidden;
+    }
+
+    .logo-preview-badge img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .modal {
+        background: var(--surface);
+        border-radius: 14px;
+        max-width: 820px;
+        width: 100%;
+        padding: 28px;
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        max-height: 92vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 16px;
+    }
+
+    .details-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+    }
+
+    .customer-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #e0f2fe;
+        color: #0369a1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .action-toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .action-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: #334155;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+    .action-pill:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+    .action-pill.call { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
+    .action-pill.call:hover { background: #d1fae5; }
+    .action-pill.wa { color: #16a34a; border-color: #bbf7d0; background: #f0fdf4; }
+    .action-pill.wa:hover { background: #dcfce7; }
+    .action-pill.email { color: #0284c7; border-color: #bae6fd; background: #f0f9ff; }
+    .action-pill.email:hover { background: #e0f2fe; }
+
+    .details-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin: 18px 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .info-card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .info-item {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+    }
+
+    .info-item-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+
+    .info-item-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-word;
+    }
+
+    .timeline-list {
+        list-style: none;
+        position: relative;
+        padding-left: 20px;
+        margin-top: 8px;
+    }
+    .timeline-list:before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        background: #e2e8f0;
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 12px;
+        font-size: 13px;
+    }
+    .timeline-item:before {
+        content: '';
+        position: absolute;
+        left: -18px;
+        top: 5px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary);
+    }
+    .timeline-time {
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+    /* DROPDOWN OPTIONS LIST BUILDER */
+    .options-builder-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        margin-bottom: 12px;
+    }
+    .options-builder-table th {
+        background: #f1f5f9;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .options-builder-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+        background: transparent;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: var(--text-muted);
+    }
+
+    /* TOAST */
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #1e293b;
+        color: #ffffff;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        display: none;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+        z-index: 200;
+    }
+
+    /* LOGIN OVERLAY */
+    .login-container {
+        display: flex;
+        min-height: 80vh;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .login-box {
+        width: 100%;
+        max-width: 400px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        text-align: center;
+    }
+
+    .login-box h2 {
+        color: var(--primary-dark);
+        margin-bottom: 8px;
+    }
+
+    .login-box p {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+
+    @media (max-width: 768px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-container" style="display:none;">
+    <div class="login-box">
+        <div style="font-size:40px; margin-bottom:12px;">🔒</div>
+        <h2>Admin Sign In</h2>
+        <p>Enter the administrator password to access form submissions and content controls.</p>
+        <form id="loginForm">
+            <div class="form-group" style="text-align:left;">
+                <label for="adminPass">Password</label>
+                <input type="password" id="adminPass" placeholder="Enter admin password" required>
+                <div class="help-text">Default: <code>admin123456</code> (Configurable via Vercel env <code>ADMIN_PASSWORD</code>)</div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" id="loginSubmitBtn">
+                Sign In to Dashboard
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div id="dashboardView" style="display:none;">
+
+    <!-- TOP NAVBAR -->
+    <nav class="navbar">
+        <div class="brand-title">
+            <span id="navBrand">Your Company</span>
+            <span class="badge-admin">Admin Backend</span>
+            <span id="dbStatusBadge" class="badge-db warning" onclick="openDbModal()" title="Click to view database connection details">⚡ Checking DB...</span>
+        </div>
+        <div class="nav-actions">
+            <button onclick="openDbModal()" class="btn btn-secondary btn-sm" id="dbSettingsBtn">🗄️ Database</button>
+            <a href="/" target="_blank" class="btn btn-secondary btn-sm">👁️ View Public Form</a>
+            <button id="logoutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- NAVIGATION TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab-leads">📋 Callback Requests (<span id="totalBadge">0</span>)</button>
+            <button class="tab-btn" data-tab="tab-analytics">📊 Visitor Analytics</button>
+            <button class="tab-btn" data-tab="tab-content">✏️ Form Content &amp; Logo Editor</button>
+            <button class="tab-btn" data-tab="tab-security">🛡️ Anti-Bot &amp; Security</button>
+            <button class="tab-btn" data-tab="tab-email">📧 Email &amp; SMTP Alerts</button>
+        </div>
+
+        <!-- TAB 1: LEADS & CALLBACK REQUESTS -->
+        <div id="tab-leads" class="tab-pane active">
+
+            <!-- PERSISTENCE WARNING ALERT (Shown if in-memory mode) -->
+            <div id="dbWarningBanner" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:16px 20px; margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; align-items:flex-start; gap:12px;">
+                        <span style="font-size:24px;">⚠️</span>
+                        <div>
+                            <strong style="color:#92400e; font-size:14px; display:block;">Submissions Running in Temporary Serverless Memory</strong>
+                            <p style="color:#b45309; font-size:13px; margin:2px 0 0 0;">
+                                On Vercel, submissions will disappear when lambdas cold start. Connect <strong>Upstash Redis (100% Free, Zero SQL Tables)</strong> in 1 minute to save submissions and visitor analytics permanently!
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openDbModal()">⚡ Connect Free Database (1 min)</button>
+                </div>
+            </div>
+
+            <!-- STATS CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Submissions</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending / New</div>
+                    <div class="stat-value" id="statNew" style="color:var(--primary);">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Contacted</div>
+                    <div class="stat-value" id="statContacted" style="color:var(--purple);">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value" id="statResolved" style="color:var(--success);">0</div>
+                </div>
+            </div>
+
+            <!-- TABLE CONTAINER -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Callback Requests</h3>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-secondary btn-sm" id="refreshBtn">🔄 Refresh</button>
+                        <button class="btn btn-primary btn-sm" id="exportCsvBtn">📥 Export CSV</button>
+                    </div>
+                </div>
+
+                <!-- SEARCH & FILTER -->
+                <div class="filters-bar">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email, phone or reference...">
+                    <select id="statusFilter" class="filter-select">
+                        <option value="all">All Statuses</option>
+                        <option value="new">New</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="spam">Spam</option>
+                    </select>
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Contact Details</th>
+                                <th>Transaction Ref / Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leadsTableBody">
+                            <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">Loading requests...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- TAB: VISITOR ANALYTICS -->
+        <div id="tab-analytics" class="tab-pane">
+
+            <!-- ANALYTICS HEADER & ACTIONS -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+                <div>
+                    <h3 style="margin:0; color:var(--text); font-size:20px; font-weight:700;">📊 Visitor Traffic &amp; Browser Hits</h3>
+                    <p class="help-text" style="margin:2px 0 0 0;">Real-time tracking of visitor hits, client IP addresses, devices, and landing pages.</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <span id="analyticsLastUpdated" style="font-size:12px; color:var(--text-muted);">Updated just now</span>
+                    <button class="btn btn-secondary btn-sm" id="refreshAnalyticsBtn">🔄 Refresh Data</button>
+                    <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); cursor:pointer; margin:0;">
+                        <input type="checkbox" id="analyticsAutoRefresh" style="width:14px; height:14px;"> Auto-refresh (30s)
+                    </label>
+                </div>
+            </div>
+
+            <!-- ANALYTICS STATS CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Browser Hits (Pageviews)</div>
+                    <div class="stat-value" id="analyticsTotalViews" style="color:var(--primary);">0</div>
+                    <div class="help-text" style="margin-top:4px;">All-time form loads</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Unique Visitors (Unique IPs)</div>
+                    <div class="stat-value" id="analyticsUniqueVisitors" style="color:#059669;">0</div>
+                    <div class="help-text" style="margin-top:4px;">Distinct customer IP addresses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Today's Visits</div>
+                    <div class="stat-value" id="analyticsTodayViews" style="color:#0891b2;">0</div>
+                    <div class="help-text" style="margin-top:4px;"><span id="analyticsTodayUnique">0</span> unique IPs today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Form Conversion Rate</div>
+                    <div class="stat-value" id="analyticsConversionRate" style="color:#7c3aed;">0.0%</div>
+                    <div class="help-text" style="margin-top:4px;">Submissions ÷ Unique Visitors</div>
+                </div>
+            </div>
+
+            <!-- BREAKDOWN GRIDS -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; margin-bottom:24px;">
+
+                <!-- DEVICE & BROWSER BREAKDOWN -->
+                <div class="card" style="margin:0; padding:20px;">
+                    <div class="card-title" style="font-size:15px; margin-bottom:14px;">📱 Device &amp; Browser Breakdown</div>
+                    
+                    <div style="margin-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:6px;">
+                            <span>Desktop</span>
+                            <span id="devDesktopPct">0%</span>
+                        </div>
+                        <div style="background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden;">
+                            <div id="devDesktopBar" style="background:var(--primary); height:100%; width:0%; transition:width 0.4s ease;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:6px;">
+                            <span>Mobile</span>
+                            <span id="devMobilePct">0%</span>
+                        </div>
+                        <div style="background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden;">
+                            <div id="devMobileBar" style="background:#059669; height:100%; width:0%; transition:width 0.4s ease;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:18px;">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:6px;">
+                            <span>Tablet</span>
+                            <span id="devTabletPct">0%</span>
+                        </div>
+                        <div style="background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden;">
+                            <div id="devTabletBar" style="background:#f59e0b; height:100%; width:0%; transition:width 0.4s ease;"></div>
+                        </div>
+                    </div>
+
+                    <div style="border-top:1px solid var(--border); padding-top:12px;">
+                        <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-bottom:8px;">Top Browsers:</div>
+                        <div id="browserTags" style="display:flex; flex-wrap:wrap; gap:6px;">
+                            <span class="badge" style="background:#f1f5f9; color:#334155;">Chrome: 0</span>
+                            <span class="badge" style="background:#f1f5f9; color:#334155;">Safari: 0</span>
+                            <span class="badge" style="background:#f1f5f9; color:#334155;">Firefox: 0</span>
+                            <span class="badge" style="background:#f1f5f9; color:#334155;">Edge: 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOP REFERRERS & SOURCES -->
+                <div class="card" style="margin:0; padding:20px;">
+                    <div class="card-title" style="font-size:15px; margin-bottom:14px;">🔗 Top Referrers &amp; Traffic Sources</div>
+                    <div id="referrersList" style="font-size:13px;">
+                        <div style="color:var(--text-muted); padding:10px 0;">No referrer data yet.</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RECENT VISITOR LOG TABLE -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">🔍 Live Visitor Activity &amp; IP Log</h3>
+                        <p class="help-text">Recent visitors who landed on your callback form.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <input type="text" id="visitorSearch" class="search-input" placeholder="Filter by IP, device, or path..." style="min-width:220px;">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="visitorsTable">
+                        <thead>
+                            <tr>
+                                <th>Visitor IP Address</th>
+                                <th>Visit Time</th>
+                                <th>Landing URL / Reference</th>
+                                <th>Device &amp; OS</th>
+                                <th>Referrer Source</th>
+                                <th style="text-align:center;">IP Lookup</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visitorsTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">
+                                    Loading visitor traffic log...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: CONTENT & LOGO EDITOR -->
+        <div id="tab-content" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Form Content &amp; Visual Customizer</h3>
+                        <p class="help-text">Edit texts, replace logo, and customize branding. Changes appear immediately on the public form.</p>
+                    </div>
+                    <button class="btn btn-primary" id="saveContentBtn">💾 Save Changes</button>
+                </div>
+
+                <form id="contentForm">
+                    <div class="form-grid">
+
+                        <!-- BRAND & LOGO -->
+                        <div class="form-group full">
+                            <h4 style="margin-bottom:12px; color:var(--primary-dark);">1. Branding &amp; Logo Settings</h4>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgBrandName">Brand Name</label>
+                            <input type="text" id="cfgBrandName" placeholder="Your Company">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgThemeColor">Primary Accent Color</label>
+                            <input type="text" id="cfgThemeColor" placeholder="#0070ba">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgLogoType">Logo Style</label>
+                            <select id="cfgLogoType">
+                                <option value="text">Circle Badge with Letter / Initials</option>
+                                <option value="image">Custom Logo Image (URL or Upload)</option>
+                            </select>
+                        </div>
+
+                        <!-- TEXT LOGO SETTINGS -->
+                        <div id="textLogoGroup" class="form-group">
+                            <label for="cfgLogoText">Logo Initials / Letter</label>
+                            <input type="text" id="cfgLogoText" maxlength="3" placeholder="P">
+                            <div style="display:flex; gap:10px; margin-top:8px;">
+                                <div style="flex:1;">
+                                    <label for="cfgLogoBgColor" style="font-size:11px;">Circle Background</label>
+                                    <input type="text" id="cfgLogoBgColor" placeholder="#0070ba">
+                                </div>
+                                <div style="flex:1;">
+                                    <label for="cfgLogoTextColor" style="font-size:11px;">Letter Color</label>
+                                    <input type="text" id="cfgLogoTextColor" placeholder="#ffffff">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- IMAGE LOGO SETTINGS -->
+                        <div id="imageLogoGroup" class="form-group full" style="display:none;">
+                            <label for="cfgLogoImageUrl">Logo Image URL</label>
+                            <input type="text" id="cfgLogoImageUrl" placeholder="https://example.com/logo.png">
+                            <div class="help-text">Or upload directly from your device:</div>
+                            <input type="file" id="logoFileInput" accept="image/*" style="margin-top:6px;">
+                        </div>
+
+                        <!-- LIVE PREVIEW -->
+                        <div class="form-group full">
+                            <label>Live Logo Preview</label>
+                            <div class="logo-preview-box">
+                                <div class="logo-preview-badge" id="previewBadge" style="background:#0070ba; color:#fff;">
+                                    <span id="previewText">P</span>
+                                    <img id="previewImg" src="" alt="preview" style="display:none;">
+                                </div>
+                                <div>
+                                    <strong id="previewBrand">Your Company</strong>
+                                    <div class="help-text">This is how your logo will display above the form.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HEADINGS & TEXT -->
+                        <div class="form-group full" style="margin-top:16px;">
+                            <h4 style="margin-bottom:12px; color:var(--primary-dark);">2. Page Headings &amp; Descriptions</h4>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgPageTitle">Browser Tab Title</label>
+                            <input type="text" id="cfgPageTitle" placeholder="Report a Transaction & Cancel Order">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgHeaderTitle">Main Form Heading</label>
+                            <input type="text" id="cfgHeaderTitle" placeholder="Report a Transaction">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="cfgHeaderSubtitle">Form Subtitle</label>
+                            <textarea id="cfgHeaderSubtitle" rows="2"></textarea>
+                        </div>
+
+                        <!-- INFO BOX -->
+                        <div class="form-group full" style="margin-top:16px;">
+                            <h4 style="margin-bottom:12px; color:var(--primary-dark);">3. Help Notice Box</h4>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgInfoTitle">Info Box Title</label>
+                            <input type="text" id="cfgInfoTitle" placeholder="Need help with a transaction?">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="cfgInfoText">Info Box Body</label>
+                            <textarea id="cfgInfoText" rows="2"></textarea>
+                        </div>
+
+                        <!-- SUCCESS & FOOTER -->
+                        <div class="form-group full" style="margin-top:16px;">
+                            <h4 style="margin-bottom:12px; color:var(--primary-dark);">4. Success Alert &amp; Security Note</h4>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgSuccessTitle">Success Message Title</label>
+                            <input type="text" id="cfgSuccessTitle" placeholder="Request submitted successfully">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cfgSuccessMessage">Success Message Body</label>
+                            <input type="text" id="cfgSuccessMessage" placeholder="Thank you. Your callback request has been received.">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="cfgSecurityNote">Security Warning Banner</label>
+                            <textarea id="cfgSecurityNote" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="cfgFooterText">Footer Copyright Text</label>
+                            <input type="text" id="cfgFooterText" placeholder="© 2026 Your Company. All rights reserved.">
+                        </div>
+
+                        <!-- 5. TRANSACTION TYPE DROPDOWN OPTIONS BUILDER -->
+                        <div class="form-group full" style="margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                                <div>
+                                    <h4 style="color:var(--primary-dark);">5. Transaction Type Dropdown Options</h4>
+                                    <p class="help-text">Add, edit, or delete the dropdown options displayed on the public callback form.</p>
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="resetTypesBtn">↺ Reset Defaults</button>
+                                    <button type="button" class="btn btn-primary btn-sm" id="addTypeBtn">+ Add Option</button>
+                                </div>
+                            </div>
+
+                            <table class="options-builder-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:50%;">Display Label (Seen by Customer)</th>
+                                        <th style="width:40%;">Internal Value / Category</th>
+                                        <th style="width:10%; text-align:center;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="typesTableBody">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 6. FIELD LABELS & PLACEHOLDERS CUSTOMIZER -->
+                        <div class="form-group full" style="margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
+                            <h4 style="margin-bottom:12px; color:var(--primary-dark);">6. Custom Field Labels &amp; Placeholders</h4>
+                            <p class="help-text" style="margin-bottom:14px;">Customize what labels and hint placeholders appear above and inside each form input.</p>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="flNameLabel">Full Name Field Label</label>
+                                    <input type="text" id="flNameLabel" placeholder="Full name">
+                                </div>
+                                <div class="form-group">
+                                    <label for="flNamePlaceholder">Full Name Placeholder</label>
+                                    <input type="text" id="flNamePlaceholder" placeholder="Enter your full name">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="flEmailLabel">Email Address Field Label</label>
+                                    <input type="text" id="flEmailLabel" placeholder="Email address">
+                                </div>
+                                <div class="form-group">
+                                    <label for="flEmailPlaceholder">Email Address Placeholder</label>
+                                    <input type="text" id="flEmailPlaceholder" placeholder="you@example.com">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="flPhoneLabel">Phone Number Field Label</label>
+                                    <input type="text" id="flPhoneLabel" placeholder="Phone number">
+                                </div>
+                                <div class="form-group">
+                                    <label for="flPhonePlaceholder">Phone Number Placeholder</label>
+                                    <input type="text" id="flPhonePlaceholder" placeholder="Phone number">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="flRefLabel">Reference Field Label</label>
+                                    <input type="text" id="flRefLabel" placeholder="Transaction reference">
+                                </div>
+                                <div class="form-group">
+                                    <label for="flRefPlaceholder">Reference Placeholder</label>
+                                    <input type="text" id="flRefPlaceholder" placeholder="Enter your transaction reference (optional)">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="flTypeLabel">Transaction Type Field Label</label>
+                                    <input type="text" id="flTypeLabel" placeholder="Transaction type">
+                                </div>
+                                <div class="form-group">
+                                    <label for="flTypePlaceholder">Dropdown Default Placeholder</label>
+                                    <input type="text" id="flTypePlaceholder" placeholder="Select transaction type">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="flMsgLabel">Message Field Label</label>
+                                    <input type="text" id="flMsgLabel" placeholder="Additional information">
+                                </div>
+                                <div class="form-group">
+                                    <label for="flSubmitBtn">Submit Button Text</label>
+                                    <input type="text" id="flSubmitBtn" placeholder="Request a Callback">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 7. MANDATORY VS OPTIONAL FIELD CONTROLS -->
+                        <div class="form-group full" style="margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
+                            <h4 style="margin-bottom:8px; color:var(--primary-dark);">7. Mandatory vs. Optional Field Controls</h4>
+                            <p class="help-text" style="margin-bottom:14px;">Select which fields require input from customers (displays red <span style="color:#dc2626; font-weight:bold;">*</span> on form). Unchecked fields become optional.</p>
+
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                                <label style="background:#f8fafc; border:1px solid var(--border); padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                                    <input type="checkbox" id="ruleNameReq" checked style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#1e293b;">Full Name</div>
+                                        <div class="help-text">Mandatory (Required)</div>
+                                    </div>
+                                </label>
+
+                                <label style="background:#f8fafc; border:1px solid var(--border); padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                                    <input type="checkbox" id="ruleEmailReq" checked style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#1e293b;">Email Address</div>
+                                        <div class="help-text">Mandatory (Required)</div>
+                                    </div>
+                                </label>
+
+                                <label style="background:#f8fafc; border:1px solid var(--border); padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                                    <input type="checkbox" id="rulePhoneReq" checked style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#1e293b;">Phone Number</div>
+                                        <div class="help-text">Mandatory (Required)</div>
+                                    </div>
+                                </label>
+
+                                <label style="background:#f8fafc; border:1px solid var(--border); padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                                    <input type="checkbox" id="ruleRefReq" style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#1e293b;">Transaction Reference</div>
+                                        <div class="help-text">Optional by default</div>
+                                    </div>
+                                </label>
+
+                                <label style="background:#f8fafc; border:1px solid var(--border); padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                                    <input type="checkbox" id="ruleTypeReq" checked style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#1e293b;">Transaction Type</div>
+                                        <div class="help-text">Mandatory (Required)</div>
+                                    </div>
+                                </label>
+
+                                <label style="background:#f8fafc; border:1px solid var(--border); padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                                    <input type="checkbox" id="ruleMsgReq" style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#1e293b;">Additional Information</div>
+                                        <div class="help-text">Optional by default</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 8. DEFAULT COUNTRY CODE & PHONE SETTINGS -->
+                        <div class="form-group full" style="margin-top:20px; border-top:1px solid var(--border); padding-top:20px;">
+                            <h4 style="margin-bottom:8px; color:var(--primary-dark);">8. Country Code &amp; Auto-Detection from IP</h4>
+                            <p class="help-text" style="margin-bottom:14px;">Automatically select the visitor's country dialing code from their IP address, with a manual fallback option.</p>
+
+                            <div style="margin-bottom:14px;">
+                                <label style="background:#f0f9ff; border:1px solid #bae6fd; padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer; max-width:520px;">
+                                    <input type="checkbox" id="cfgAutoDetectCountry" checked style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#0369a1;">Auto-Detect Country Code from Visitor IP</div>
+                                        <div class="help-text" style="color:#0c4a6e;">Automatically matches the customer's country (e.g. US +1, IN +91, UK +44) when they open the form.</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div style="max-width:380px;">
+                                <label for="cfgDefaultCountryCode">Fallback Default Country</label>
+                                <select id="cfgDefaultCountryCode" style="font-size:15px; font-weight:600; padding:10px 14px;">
+                                    <option value="+91">India (+91)</option>
+                                    <option value="+1">United States / Canada (+1)</option>
+                                    <option value="+44">United Kingdom (+44)</option>
+                                    <option value="+61">Australia (+61)</option>
+                                    <option value="+64">New Zealand (+64)</option>
+                                    <option value="+65">Singapore (+65)</option>
+                                    <option value="+971">United Arab Emirates (+971)</option>
+                                    <option value="+49">Germany (+49)</option>
+                                    <option value="+33">France (+33)</option>
+                                    <option value="+81">Japan (+81)</option>
+                                </select>
+                                <div class="help-text">Used if IP auto-detection is turned off or unavailable.</div>
+                            </div>
+                        </div>
+
+                        <!-- 9. EXTERNAL CMS INTEGRATION & PRE-FILL URL GENERATOR -->
+                        <div class="form-group full" style="margin-top:24px; border-top:1px solid var(--border); padding-top:20px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:20px;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                                <span style="font-size:22px;">🔗</span>
+                                <h4 style="color:#0369a1; margin:0;">9. External CMS &amp; Target Link (Auto-fill Integration)</h4>
+                            </div>
+                            <p class="help-text" style="color:#0c4a6e; margin-bottom:16px;">
+                                Paste one of the URLs below into your other CMS (under <strong>"Button Target Link (URL)"</strong>). When your client clicks the button in your CMS, they land on this callback form with their <strong>Name, Email, and Transaction ID already filled in</strong>!
+                            </p>
+
+                            <!-- FORMAT 1: RECOMMENDED -->
+                            <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:14px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <strong style="font-size:13px; color:#1e293b;">Format 1: Full Auto-Fill (Name + Email + Transaction ID)</strong>
+                                    <span style="font-size:11px; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:10px; font-weight:600;">Recommended</span>
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="text" id="cmsUrlFormat1" readonly style="font-family:monospace; font-size:13px; background:#f8fafc; color:#0369a1; padding:8px 12px;" value="https://www.paypawn.cfd/?name={{Name}}&email={{Email}}&ref={{TransactionID}}">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="copyCmsUrl('cmsUrlFormat1')">📋 Copy URL</button>
+                                </div>
+                                <div class="help-text">Automatically populates customer's Name, Email, and Transaction Reference. Client only fills remaining fields.</div>
+                            </div>
+
+                            <!-- FORMAT 2: PATH-BASED -->
+                            <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:14px; margin-bottom:16px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <strong style="font-size:13px; color:#1e293b;">Format 2: Path URL (Direct Transaction ID)</strong>
+                                    <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; font-weight:600;">Matches your CMS screenshot</span>
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="text" id="cmsUrlFormat2" readonly style="font-family:monospace; font-size:13px; background:#f8fafc; color:#0369a1; padding:8px 12px;" value="https://www.paypawn.cfd/{{TransactionID}}?name={{Name}}&email={{Email}}">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="copyCmsUrl('cmsUrlFormat2')">📋 Copy URL</button>
+                                </div>
+                                <div class="help-text">Opens clean URL like <code>https://www.paypawn.cfd/TXN-12345</code> and fills transaction ID, name, and email.</div>
+                            </div>
+
+                            <!-- LIVE TESTER -->
+                            <div style="background:#ffffff; border:1px dashed #93c5fd; border-radius:8px; padding:16px;">
+                                <strong style="font-size:13px; color:#1e293b; display:block; margin-bottom:10px;">🧪 Test Link Generator (Preview Auto-fill live)</strong>
+                                <div class="form-grid" style="gap:10px;">
+                                    <div class="form-group" style="margin:0;">
+                                        <label style="font-size:11px;">Test Name</label>
+                                        <input type="text" id="testCmsName" value="Alex Morgan" style="padding:6px 10px; font-size:13px;" oninput="updateLiveTestUrl()">
+                                    </div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label style="font-size:11px;">Test Email</label>
+                                        <input type="text" id="testCmsEmail" value="alex.morgan@example.com" style="padding:6px 10px; font-size:13px;" oninput="updateLiveTestUrl()">
+                                    </div>
+                                    <div class="form-group full" style="margin:0;">
+                                        <label style="font-size:11px;">Test Transaction ID</label>
+                                        <input type="text" id="testCmsTxn" value="TXN-984210" style="padding:6px 10px; font-size:13px;" oninput="updateLiveTestUrl()">
+                                    </div>
+                                </div>
+                                <div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+                                    <input type="text" id="liveTestUrl" readonly style="font-family:monospace; font-size:12px; background:#f1f5f9; padding:8px 12px; flex:1;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="openTestLiveUrl()">🚀 Test Link in New Tab</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 10. AUTOFILL BANNER CUSTOMIZATION & REMOVE/TOGGLE -->
+                        <div class="form-group full" style="margin-top:24px; border-top:1px solid var(--border); padding-top:20px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:22px;">✨</span>
+                                    <div>
+                                        <h4 style="color:#166534; margin:0;">10. Autofill Notification Banner (Edit or Remove)</h4>
+                                        <p class="help-text" style="color:#14532d; margin:0;">Control the green notification banner that appears when customer details are pre-filled from an external link.</p>
+                                    </div>
+                                </div>
+                                <span class="badge" style="background:#dcfce7; color:#15803d; font-size:11px; padding:3px 8px; border-radius:12px; font-weight:600;">Customizable</span>
+                            </div>
+
+                            <div style="margin-bottom:14px;">
+                                <label style="background:#ffffff; border:1px solid #86efac; padding:12px 14px; border-radius:8px; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                                    <input type="checkbox" id="cfgAutofillBannerEnabled" checked style="width:18px; height:18px;">
+                                    <div>
+                                        <div style="font-weight:600; color:#166534;">Show Autofill Notice Banner on Form</div>
+                                        <div class="help-text" style="color:#15803d;">Uncheck this box to completely remove and hide the green notice banner from the public form.</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div id="bannerTextContainer" class="form-group full" style="margin:0;">
+                                <label for="cfgAutofillBannerText" style="color:#166534; font-weight:600;">Banner Notice Text</label>
+                                <textarea id="cfgAutofillBannerText" rows="2" style="background:#ffffff; border-color:#86efac;" placeholder="Your order details have been automatically filled from your request. Please review and complete the remaining fields below."></textarea>
+                                <div class="help-text">You can rewrite this text however you wish, or uncheck the toggle above to remove it completely.</div>
+
+                                <!-- LIVE BANNER PREVIEW -->
+                                <div style="margin-top:14px;">
+                                    <label style="font-size:12px; color:#166534; font-weight:600;">Live Banner Preview:</label>
+                                    <div id="adminBannerPreviewBox" style="background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:12px 16px; border-radius:8px; display:flex; align-items:center; gap:10px; margin-top:4px;">
+                                        <span style="font-size:18px;">✨</span>
+                                        <span id="adminBannerPreviewText">Your order details have been automatically filled from your request. Please review and complete the remaining fields below.</span>
+                                    </div>
+                                    <div id="adminBannerHiddenNotice" style="display:none; margin-top:6px; font-size:12px; color:#b45309; font-weight:500;">
+                                        🚫 Banner is currently disabled. Customers will NOT see any banner on the form.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 3: SECURITY & ANTI-BOT -->
+        <div id="tab-security" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Anti-Bot &amp; Spam Defense Architecture</h3>
+                        <p class="help-text">Configure layers of automated protection against form scanners, scrapers, and spam bots.</p>
+                    </div>
+                    <button class="btn btn-primary" id="saveSecurityBtn">💾 Save Security Settings</button>
+                </div>
+
+                <div class="form-grid">
+
+                    <!-- LAYER 1: HONEYPOT -->
+                    <div class="form-group full" style="background:#f8fafc; padding:16px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:18px;">🍯</span> Layer 1: Invisible Honeypot Trap
+                        </h4>
+                        <p class="help-text" style="margin-bottom:12px;">
+                            Deceptive form fields (<code>_hp_company</code>, <code>_hp_website</code>) rendered invisible to real visitors via off-screen coordinates. Automated web scrapers and auto-fill bots blindly populate them, triggering an instant block.
+                        </p>
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <input type="checkbox" id="cfgHoneypotEnabled" checked style="width:18px; height:18px;">
+                            <span>Enable Honeypot Bot Trap (Active)</span>
+                        </label>
+                    </div>
+
+                    <!-- LAYER 2: TIME-GATE -->
+                    <div class="form-group full" style="background:#f8fafc; padding:16px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:18px;">⏱️</span> Layer 2: Time-Gate Speed Analysis
+                        </h4>
+                        <p class="help-text" style="margin-bottom:12px;">
+                            Automated scripts submit forms within milliseconds (< 500ms). Real humans take at least 3-10 seconds to read and enter contact information.
+                        </p>
+                        <div style="max-width:300px;">
+                            <label for="cfgMinSpeed">Minimum Allowed Submission Time (seconds)</label>
+                            <input type="number" id="cfgMinSpeed" min="1" max="10" step="0.5" value="2.5">
+                            <div class="help-text">Recommended: 2.5 seconds</div>
+                        </div>
+                    </div>
+
+                    <!-- LAYER 3: CLOUDFLARE TURNSTILE -->
+                    <div class="form-group full" style="background:#f8fafc; padding:16px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:18px;">🛡️</span> Layer 3: Cloudflare Turnstile Integration (Optional)
+                        </h4>
+                        <p class="help-text" style="margin-bottom:12px;">
+                            Cloudflare Turnstile provides seamless, non-intrusive bot defense without annoying image puzzles. Free for unlimited use.
+                        </p>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="cfgTurnstileSiteKey">Turnstile Site Key (Public)</label>
+                                <input type="text" id="cfgTurnstileSiteKey" placeholder="0x4AAAAAAAX...">
+                            </div>
+                            <div class="form-group">
+                                <label for="cfgTurnstileSecretKey">Turnstile Secret Key (Private)</label>
+                                <input type="password" id="cfgTurnstileSecretKey" placeholder="0x4AAAAAAAX...">
+                            </div>
+                        </div>
+                        <div class="help-text">
+                            Leave blank if you prefer honeypot + time-gate only. Get free keys anytime at <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" style="color:var(--primary);">dash.cloudflare.com</a>.
+                        </div>
+                    </div>
+
+                    <!-- LAYER 4: RATE LIMITING -->
+                    <div class="form-group full" style="background:#f8fafc; padding:16px; border-radius:8px; border:1px solid var(--border);">
+                        <h4 style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                            <span style="font-size:18px;">🚦</span> Layer 4: IP Rate Limiting &amp; Sanitization
+                        </h4>
+                        <p class="help-text">
+                            Built-in protection limits submissions to a maximum of <strong>6 requests per 10 minutes per IP address</strong>. All inputs are cryptographically sanitized to block XSS and malicious injection.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: EMAIL & SMTP CONFIGURATION -->
+        <div id="tab-email" class="tab-pane">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Email &amp; SMTP Notification Settings</h3>
+                        <p class="help-text">Receive instant email alerts with full customer submission details via Normal SMTP or Mailtrap API.</p>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-secondary" id="testEmailBtn">🧪 Send Test Email</button>
+                        <button class="btn btn-primary" id="saveEmailBtn">💾 Save Email Settings</button>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <!-- TOGGLE NOTIFICATIONS -->
+                    <div class="form-group full" style="background:#f8fafc; padding:16px; border-radius:8px; border:1px solid var(--border);">
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:15px; margin:0;">
+                            <input type="checkbox" id="cfgEmailEnabled" style="width:18px; height:18px;">
+                            <span><strong>Enable Email Notifications on Form Submissions</strong></span>
+                        </label>
+                        <p class="help-text" style="margin-top:6px; margin-left:28px;">
+                            Automatically sends an HTML email containing the customer's full name, phone number, email, and transaction issue whenever the form is submitted.
+                        </p>
+                    </div>
+
+                    <!-- RECIPIENT EMAIL -->
+                    <div class="form-group full">
+                        <label for="cfgNotificationRecipient">Notification Recipient Email(s) *</label>
+                        <input type="text" id="cfgNotificationRecipient" placeholder="e.g. support@yourcompany.com">
+                        <div class="help-text">Where callback request notifications should be delivered.</div>
+                    </div>
+
+                    <!-- PROVIDER SELECTOR -->
+                    <div class="form-group full">
+                        <label for="cfgEmailProvider">Sending Service / Protocol</label>
+                        <select id="cfgEmailProvider">
+                            <option value="smtp">Normal / Standard SMTP Server (Gmail, Brevo, Mailtrap SMTP, Custom)</option>
+                            <option value="mailtrap_api">Mailtrap HTTP API (REST Endpoint)</option>
+                        </select>
+                    </div>
+
+                    <!-- STANDARD SMTP SETTINGS GROUP -->
+                    <div id="smtpSettingsGroup" class="form-group full" style="border:1px solid var(--border); padding:18px; border-radius:8px; background:#fafafa;">
+                        <h4 style="margin-bottom:14px; color:var(--primary-dark);">⚙️ Standard SMTP Server Settings</h4>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="cfgSmtpHost">SMTP Host / Server *</label>
+                                <input type="text" id="cfgSmtpHost" placeholder="e.g. smtp.mailtrap.io or smtp.gmail.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfgSmtpPort">SMTP Port</label>
+                                <input type="number" id="cfgSmtpPort" placeholder="587" value="587">
+                                <div class="help-text">Common: 587 (TLS), 465 (SSL), or 2525 (Mailtrap alternate)</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfgSmtpUser">SMTP Username / Email *</label>
+                                <input type="text" id="cfgSmtpUser" placeholder="username or api">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfgSmtpPass">SMTP Password / API Key *</label>
+                                <input type="password" id="cfgSmtpPass" placeholder="••••••••••••••••">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfgSmtpFromEmail">From Email Address</label>
+                                <input type="text" id="cfgSmtpFromEmail" placeholder="support@yourdomain.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfgSmtpFromName">From Display Name</label>
+                                <input type="text" id="cfgSmtpFromName" placeholder="Callback Alerts">
+                            </div>
+
+                            <div class="form-group full">
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                    <input type="checkbox" id="cfgSmtpSecure" style="width:16px; height:16px;">
+                                    <span>Use SSL/TLS (Enable for port 465, leave unchecked for port 587 STARTTLS)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MAILTRAP API SETTINGS GROUP -->
+                    <div id="mailtrapApiGroup" class="form-group full" style="display:none; border:1px solid var(--border); padding:18px; border-radius:8px; background:#fafafa;">
+                        <h4 style="margin-bottom:14px; color:var(--primary-dark);">🚀 Mailtrap HTTP API Settings</h4>
+                        <div class="help-text" style="margin-bottom:14px;">
+                            Uses Mailtrap's official Sending REST API (<code>https://send.api.mailtrap.io/api/send</code>).
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group full">
+                                <label for="cfgMailtrapApiToken">Mailtrap API Token *</label>
+                                <input type="password" id="cfgMailtrapApiToken" placeholder="Paste your Mailtrap Sending API Token">
+                                <div class="help-text">Found in Mailtrap &rarr; Sending Domains &rarr; API Integration &rarr; Token</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfgMailtrapFromEmail">Sender Verified Email *</label>
+                                <input type="text" id="cfgMailtrapFromEmail" placeholder="hello@yourverifieddomain.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cfgMailtrapFromName">Sender Display Name</label>
+                                <input type="text" id="cfgMailtrapFromName" placeholder="Company Support">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- LEAD DETAILS & NOTES MODAL -->
+<div id="leadModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalLeadName" style="color:var(--primary-dark);">Customer Details</h3>
+            <button class="close-btn" id="closeModalBtn">&times;</button>
+        </div>
+        <div id="modalLeadContent" style="font-size:14px; line-height:1.7;">
+            <!-- Rendered dynamically -->
+        </div>
+        <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px;">
+            <label for="modalLeadNotes">Internal Support Notes</label>
+            <textarea id="modalLeadNotes" placeholder="Add follow-up notes, call summary, or customer response..."></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <label for="modalStatusSelect" style="margin:0;">Status:</label>
+                    <select id="modalStatusSelect" style="width:auto; padding:6px 10px;">
+                        <option value="new">New</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="spam">Spam</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-secondary btn-sm" id="resendLeadEmailBtn">✉️ Send/Resend Email</button>
+                    <button class="btn btn-primary btn-sm" id="saveLeadNotesBtn">Save Notes &amp; Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DATABASE CONNECTION & SETUP MODAL -->
+<div id="dbModal" class="modal-overlay">
+    <div class="modal" style="max-width:720px;">
+        <div class="modal-header">
+            <h3 style="color:var(--primary-dark); display:flex; align-items:center; gap:8px;">
+                <span>🗄️</span>
+                <span>Database Connection &amp; Cloud Persistence</span>
+            </h3>
+            <button class="close-btn" id="closeDbModalBtn">&times;</button>
+        </div>
+
+        <div id="dbModalBody" style="font-size:14px; line-height:1.6;">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+        <div style="margin-top:24px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:16px;">
+            <button type="button" class="btn btn-secondary" id="recheckDbBtn">🔄 Re-check Connection</button>
+            <button type="button" class="btn btn-primary" onclick="closeDbModal()">Done</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast">Action completed successfully</div>
+
+<script>
+(function() {
+    let allLeads = [];
+    let currentSettings = {};
+    let activeModalLeadId = null;
+
+    // Element references
+    const loginView = document.getElementById('loginView');
+    const dashboardView = document.getElementById('dashboardView');
+    const loginForm = document.getElementById('loginForm');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    function getAuthToken() {
+        return localStorage.getItem('callback_admin_token');
+    }
+
+    function setAuthToken(token) {
+        localStorage.setItem('callback_admin_token', token);
+    }
+
+    function clearAuthToken() {
+        localStorage.removeItem('callback_admin_token');
+    }
+
+    // Check login state
+    async function checkAuth() {
+        const token = getAuthToken();
+        if (!token) {
+            showLoginView();
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/auth', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                showDashboardView();
+                loadDashboardData();
+            } else {
+                clearAuthToken();
+                showLoginView();
+            }
+        } catch (err) {
+            showLoginView();
+        }
+    }
+
+    function showLoginView() {
+        loginView.style.display = 'flex';
+        dashboardView.style.display = 'none';
+    }
+
+    function showDashboardView() {
+        loginView.style.display = 'none';
+        dashboardView.style.display = 'block';
+        initCmsLinkFormats();
+    }
+
+    // Login Form Submit
+    loginForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const pass = document.getElementById('adminPass').value;
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+
+        try {
+            const res = await fetch('/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pass })
+            });
+            const data = await res.json();
+            if (res.ok && data.token) {
+                setAuthToken(data.token);
+                showDashboardView();
+                loadDashboardData();
+            } else {
+                alert(data.message || 'Incorrect password.');
+            }
+        } catch (err) {
+            alert('Failed to connect to authentication server.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Sign In to Dashboard';
+        }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        clearAuthToken();
+        showLoginView();
+    });
+
+    // TABS SWITCHING
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            const targetId = btn.getAttribute('data-tab');
+            document.getElementById(targetId).classList.add('active');
+            if (targetId === 'tab-analytics') {
+                fetchAnalytics();
+            }
+        });
+    });
+
+    // LOAD ALL DATA
+    async function loadDashboardData() {
+        await Promise.all([fetchLeads(), fetchSettings(), fetchAnalytics()]);
+    }
+
+    // FETCH LEADS
+    async function fetchLeads() {
+        const token = getAuthToken();
+        try {
+            const res = await fetch('/api/leads', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                allLeads = data.leads || [];
+                renderLeads();
+                updateStats();
+                if (data.dbStatus) updateDbStatus(data.dbStatus);
+            }
+        } catch (err) {
+            console.error('Error fetching leads:', err);
+        }
+    }
+
+    // UPDATE STATS
+    function updateStats() {
+        document.getElementById('statTotal').textContent = allLeads.length;
+        document.getElementById('totalBadge').textContent = allLeads.length;
+        document.getElementById('statNew').textContent = allLeads.filter(l => l.status === 'new').length;
+        document.getElementById('statContacted').textContent = allLeads.filter(l => l.status === 'contacted').length;
+        document.getElementById('statResolved').textContent = allLeads.filter(l => l.status === 'resolved').length;
+    }
+
+    // RENDER LEADS TABLE
+    function renderLeads() {
+        const tbody = document.getElementById('leadsTableBody');
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const filter = document.getElementById('statusFilter').value;
+
+        const filtered = allLeads.filter(lead => {
+            const matchStatus = (filter === 'all' || lead.status === filter);
+            const matchSearch = !search ||
+                (lead.name && lead.name.toLowerCase().includes(search)) ||
+                (lead.email && lead.email.toLowerCase().includes(search)) ||
+                (lead.phone && lead.phone.toLowerCase().includes(search)) ||
+                (lead.reference && lead.reference.toLowerCase().includes(search));
+            return matchStatus && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted);">No submissions found matching criteria.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(lead => {
+            const dateStr = lead.created_at ? new Date(lead.created_at).toLocaleString() : 'N/A';
+            return `
+                <tr>
+                    <td style="white-space:nowrap; font-size:13px; color:var(--text-muted);">${dateStr}</td>
+                    <td>
+                        <strong>${escapeHtml(lead.name)}</strong>
+                        ${lead.notes ? `<div style="font-size:11px; color:#d97706; margin-top:2px;">📝 Has notes</div>` : ''}
+                    </td>
+                    <td>
+                        <div><a href="mailto:${encodeURIComponent(lead.email)}" style="color:var(--primary); text-decoration:none;">${escapeHtml(lead.email)}</a></div>
+                        <div style="font-size:13px; color:var(--text-muted); margin-top:3px;">
+                            <a href="tel:${encodeURIComponent((lead.country || '') + lead.phone)}" style="color:inherit; text-decoration:none;">
+                                📞 ${escapeHtml(lead.country || '')} ${escapeHtml(lead.phone)}
+                            </a>
+                        </div>
+                    </td>
+                    <td>
+                        <div><strong>${escapeHtml(lead.transaction_type || 'N/A')}</strong></div>
+                        <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(lead.reference || 'No reference')}</div>
+                    </td>
+                    <td>
+                        <select onchange="updateLeadStatus('${lead.id}', this.value)" style="padding:4px 8px; font-size:12px; border-radius:12px; border:1px solid var(--border);" class="status-${lead.status}">
+                            <option value="new" ${lead.status === 'new' ? 'selected' : ''}>New</option>
+                            <option value="in_progress" ${lead.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="contacted" ${lead.status === 'contacted' ? 'selected' : ''}>Contacted</option>
+                            <option value="resolved" ${lead.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                            <option value="spam" ${lead.status === 'spam' ? 'selected' : ''}>Spam</option>
+                        </select>
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-primary btn-sm" onclick="openLeadModal('${lead.id}')">🔍 View Details</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteLeadItem('${lead.id}')">Delete</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    window.updateLeadStatus = async function(id, newStatus) {
+        const token = getAuthToken();
+        try {
+            const res = await fetch('/api/leads', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ id, status: newStatus })
+            });
+            if (res.ok) {
+                const lead = allLeads.find(l => l.id === id);
+                if (lead) lead.status = newStatus;
+                updateStats();
+                showToast(`Status updated to ${newStatus}`);
+            }
+        } catch (err) {
+            alert('Failed to update status.');
+        }
+    };
+
+    window.deleteLeadItem = async function(id) {
+        if (!confirm('Are you sure you want to delete this callback request?')) return;
+        const token = getAuthToken();
+        try {
+            const res = await fetch(`/api/leads?id=${encodeURIComponent(id)}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                allLeads = allLeads.filter(l => l.id !== id);
+                renderLeads();
+                updateStats();
+                showToast('Request deleted');
+            }
+        } catch (err) {
+            alert('Failed to delete request.');
+        }
+    };
+
+    window.openLeadModal = function(id) {
+        const lead = allLeads.find(l => l.id === id);
+        if (!lead) return;
+        activeModalLeadId = id;
+
+        const initials = lead.name ? lead.name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase() : 'C';
+        const phoneFormatted = (lead.country || '') + ' ' + (lead.phone || '');
+        const phoneClean = ((lead.country || '') + (lead.phone || '')).replace(/\D/g, '');
+        const dateStr = lead.created_at ? new Date(lead.created_at).toLocaleString() : 'N/A';
+
+        document.getElementById('modalLeadName').textContent = `Callback Request Details #${lead.id.slice(-6)}`;
+        
+        let historyHtml = '';
+        if (lead.history && Array.isArray(lead.history) && lead.history.length > 0) {
+            historyHtml = `
+                <div class="details-section-title">⏱️ Activity History &amp; Audit Trail</div>
+                <ul class="timeline-list">
+                    ${lead.history.map(h => `
+                        <li class="timeline-item">
+                            <strong>${escapeHtml(h.action)}:</strong> ${escapeHtml(h.note)}
+                            <div class="timeline-time">${new Date(h.timestamp).toLocaleString()}</div>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        document.getElementById('modalLeadContent').innerHTML = `
+            <!-- CUSTOMER HERO BANNER -->
+            <div class="details-hero">
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div class="customer-avatar">${initials}</div>
+                    <div>
+                        <div style="font-size:18px; font-weight:700; color:var(--text);">${escapeHtml(lead.name)}</div>
+                        <div style="font-size:13px; color:var(--text-muted);">${escapeHtml(lead.email)} &bull; ${escapeHtml(phoneFormatted)}</div>
+                        <div style="margin-top:4px;">
+                            <span class="status-badge status-${lead.status}">${lead.status}</span>
+                            <span style="font-size:12px; color:var(--text-muted); margin-left:8px;">📅 Received: ${dateStr}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-toolbar">
+                    <a href="tel:${encodeURIComponent(phoneFormatted)}" class="action-pill call">📞 Call Customer</a>
+                    <a href="mailto:${encodeURIComponent(lead.email)}" class="action-pill email">✉️ Send Email</a>
+                    ${phoneClean ? `<a href="https://wa.me/${phoneClean}" target="_blank" class="action-pill wa">💬 WhatsApp</a>` : ''}
+                    <button type="button" class="action-pill" onclick="copyLeadSummary('${lead.id}')">📋 Copy Details</button>
+                    <button type="button" class="action-pill" onclick="window.print()">🖨️ Print Ticket</button>
+                </div>
+            </div>
+
+            <!-- STRUCTURED DETAILS GRID -->
+            <div class="details-section-title">📋 Customer &amp; Transaction Information</div>
+            <div class="info-card-grid">
+                <div class="info-item">
+                    <div class="info-item-label">Customer Name</div>
+                    <div class="info-item-value">${escapeHtml(lead.name)}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Email Address</div>
+                    <div class="info-item-value"><a href="mailto:${encodeURIComponent(lead.email)}" style="color:var(--primary); text-decoration:none;">${escapeHtml(lead.email)}</a></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Phone Number</div>
+                    <div class="info-item-value"><a href="tel:${encodeURIComponent(phoneFormatted)}" style="color:inherit; text-decoration:none;">${escapeHtml(phoneFormatted)}</a></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Transaction Type</div>
+                    <div class="info-item-value" style="color:var(--primary-dark);">${escapeHtml(lead.transaction_type || 'N/A')}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Transaction Reference</div>
+                    <div class="info-item-value" style="font-family:monospace; background:#f1f5f9; padding:2px 6px; border-radius:4px; display:inline-block;">${escapeHtml(lead.reference || 'None provided')}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Current Status</div>
+                    <div class="info-item-value" style="text-transform:capitalize;">${escapeHtml(lead.status)}</div>
+                </div>
+            </div>
+
+            <!-- CUSTOMER MESSAGE -->
+            <div class="details-section-title">💬 Customer's Stated Issue / Message</div>
+            <div style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid var(--primary); padding:16px; border-radius:6px; margin-bottom:16px;">
+                <p style="margin:0; font-size:14px; line-height:1.6; color:#1e293b; white-space:pre-wrap;">${escapeHtml(lead.message || 'No additional message was provided by the customer.')}</p>
+            </div>
+
+            <!-- FORENSIC & ANTI-BOT INTELLIGENCE -->
+            <div class="details-section-title">🛡️ Forensic &amp; Anti-Bot Intelligence</div>
+            <div class="info-card-grid" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border);">
+                <div class="info-item">
+                    <div class="info-item-label">Client IP Address</div>
+                    <div class="info-item-value"><code>${escapeHtml(lead.client_ip || '127.0.0.1')}</code> <a href="https://ipinfo.io/${encodeURIComponent(lead.client_ip || '')}" target="_blank" style="font-size:11px; margin-left:4px; color:var(--primary);">Lookup ↗</a></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Submission Pace</div>
+                    <div class="info-item-value" style="color:#059669;">${lead.duration_seconds ? lead.duration_seconds + 's (Human Pace Verified ✓)' : 'Human Pace Verified ✓'}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Honeypot Trap</div>
+                    <div class="info-item-value" style="color:#059669;">Passed ✓ (Zero bot activity)</div>
+                </div>
+                <div class="info-item" style="grid-column: 1 / -1;">
+                    <div class="info-item-label">Browser / Operating System</div>
+                    <div class="info-item-value" style="font-size:12px; color:var(--text-muted); font-family:monospace;">${escapeHtml(lead.user_agent || 'Standard Web Browser')}</div>
+                </div>
+            </div>
+
+            <!-- ACTIVITY TIMELINE -->
+            ${historyHtml}
+        `;
+
+        document.getElementById('modalLeadNotes').value = lead.notes || '';
+        document.getElementById('modalStatusSelect').value = lead.status || 'new';
+        document.getElementById('leadModal').style.display = 'flex';
+    };
+
+    window.copyLeadSummary = function(id) {
+        const lead = allLeads.find(l => l.id === id);
+        if (!lead) return;
+        const text = `
+=== CALLBACK REQUEST #${lead.id} ===
+Customer: ${lead.name}
+Email: ${lead.email}
+Phone: ${(lead.country || '')} ${lead.phone}
+Transaction Type: ${lead.transaction_type}
+Reference: ${lead.reference || 'None'}
+Status: ${lead.status}
+Received: ${new Date(lead.created_at).toLocaleString()}
+Customer Message:
+${lead.message || 'No additional message'}
+Internal Notes:
+${lead.notes || 'None'}
+====================================
+        `.trim();
+
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('📋 Customer summary copied to clipboard!');
+        }).catch(() => {
+            alert('Copied to clipboard');
+        });
+    };
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+        document.getElementById('leadModal').style.display = 'none';
+    });
+
+    document.getElementById('saveLeadNotesBtn').addEventListener('click', async () => {
+        if (!activeModalLeadId) return;
+        const notes = document.getElementById('modalLeadNotes').value;
+        const status = document.getElementById('modalStatusSelect').value;
+        const token = getAuthToken();
+
+        try {
+            const res = await fetch('/api/leads', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ id: activeModalLeadId, notes, status })
+            });
+            if (res.ok) {
+                const lead = allLeads.find(l => l.id === activeModalLeadId);
+                if (lead) {
+                    lead.notes = notes;
+                    lead.status = status;
+                }
+                renderLeads();
+                updateStats();
+                document.getElementById('leadModal').style.display = 'none';
+                showToast('Notes and status saved');
+            }
+        } catch (err) {
+            alert('Failed to save notes.');
+        }
+    });
+
+    // SEARCH & FILTER EVENTS
+    document.getElementById('searchInput').addEventListener('input', renderLeads);
+    document.getElementById('statusFilter').addEventListener('change', renderLeads);
+    document.getElementById('refreshBtn').addEventListener('click', fetchLeads);
+
+    // CSV EXPORT
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (allLeads.length === 0) {
+            alert('No leads to export.');
+            return;
+        }
+
+        const headers = ['Date', 'Name', 'Email', 'Country', 'Phone', 'Reference', 'Transaction Type', 'Message', 'Status', 'IP', 'Notes'];
+        const rows = allLeads.map(l => [
+            `"${l.created_at || ''}"`,
+            `"${(l.name || '').replace(/"/g, '""')}"`,
+            `"${(l.email || '').replace(/"/g, '""')}"`,
+            `"${(l.country || '').replace(/"/g, '""')}"`,
+            `"${(l.phone || '').replace(/"/g, '""')}"`,
+            `"${(l.reference || '').replace(/"/g, '""')}"`,
+            `"${(l.transaction_type || '').replace(/"/g, '""')}"`,
+            `"${(l.message || '').replace(/"/g, '""')}"`,
+            `"${l.status || ''}"`,
+            `"${l.client_ip || ''}"`,
+            `"${(l.notes || '').replace(/"/g, '""')}"`
+        ]);
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', `callback_requests_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+
+    // FETCH SETTINGS
+    async function fetchSettings() {
+        const token = getAuthToken();
+        try {
+            const res = await fetch('/api/content', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                currentSettings = data.settings || {};
+                populateSettingsForm(currentSettings);
+                if (data.dbStatus) updateDbStatus(data.dbStatus);
+            }
+        } catch (err) {
+            console.error('Error fetching settings:', err);
+        }
+    }
+
+    function populateSettingsForm(cfg) {
+        document.getElementById('cfgBrandName').value = cfg.brandName || '';
+        document.getElementById('cfgThemeColor').value = cfg.themeColor || '#0070ba';
+        document.getElementById('cfgLogoType').value = cfg.logoType || 'text';
+        document.getElementById('cfgLogoText').value = cfg.logoText || 'P';
+        document.getElementById('cfgLogoBgColor').value = cfg.logoBgColor || '#0070ba';
+        document.getElementById('cfgLogoTextColor').value = cfg.logoTextColor || '#ffffff';
+        document.getElementById('cfgLogoImageUrl').value = cfg.logoImageUrl || '';
+
+        document.getElementById('cfgPageTitle').value = cfg.pageTitle || '';
+        document.getElementById('cfgHeaderTitle').value = cfg.headerTitle || '';
+        document.getElementById('cfgHeaderSubtitle').value = cfg.headerSubtitle || '';
+
+        document.getElementById('cfgInfoTitle').value = cfg.infoTitle || '';
+        document.getElementById('cfgInfoText').value = cfg.infoBoxText || '';
+
+        document.getElementById('cfgSuccessTitle').value = cfg.successTitle || '';
+        document.getElementById('cfgSuccessMessage').value = cfg.successMessage || '';
+
+        document.getElementById('cfgSecurityNote').value = cfg.securityNote || '';
+        document.getElementById('cfgFooterText').value = cfg.footerText || '';
+
+        // Security tab
+        document.getElementById('cfgHoneypotEnabled').checked = (cfg.honeypotEnabled !== false);
+        document.getElementById('cfgMinSpeed').value = cfg.minSubmissionSeconds || 2.5;
+        document.getElementById('cfgTurnstileSiteKey').value = cfg.turnstileSiteKey || '';
+        document.getElementById('cfgTurnstileSecretKey').value = cfg.turnstileSecretKey || '';
+
+        // Email tab
+        document.getElementById('cfgEmailEnabled').checked = Boolean(cfg.emailNotificationsEnabled);
+        document.getElementById('cfgNotificationRecipient').value = cfg.notificationRecipientEmail || '';
+        document.getElementById('cfgEmailProvider').value = cfg.emailProvider || 'smtp';
+        document.getElementById('cfgSmtpHost').value = cfg.smtpHost || '';
+        document.getElementById('cfgSmtpPort').value = cfg.smtpPort || 587;
+        document.getElementById('cfgSmtpUser').value = cfg.smtpUser || '';
+        document.getElementById('cfgSmtpPass').value = cfg.smtpPass || '';
+        document.getElementById('cfgSmtpFromEmail').value = cfg.smtpFromEmail || '';
+        document.getElementById('cfgSmtpFromName').value = cfg.smtpFromName || '';
+        document.getElementById('cfgSmtpSecure').checked = Boolean(cfg.smtpSecure);
+        document.getElementById('cfgMailtrapApiToken').value = cfg.mailtrapApiToken || '';
+        document.getElementById('cfgMailtrapFromEmail').value = cfg.mailtrapFromEmail || '';
+        document.getElementById('cfgMailtrapFromName').value = cfg.mailtrapFromName || '';
+        updateEmailProviderVisibility();
+
+        // Field labels & placeholders
+        const fl = cfg.fieldLabels || {};
+        document.getElementById('flNameLabel').value = fl.nameLabel || 'Full name';
+        document.getElementById('flNamePlaceholder').value = fl.namePlaceholder || 'Enter your full name';
+        document.getElementById('flEmailLabel').value = fl.emailLabel || 'Email address';
+        document.getElementById('flEmailPlaceholder').value = fl.emailPlaceholder || 'you@example.com';
+        document.getElementById('flPhoneLabel').value = fl.phoneLabel || 'Phone number';
+        document.getElementById('flPhonePlaceholder').value = fl.phonePlaceholder || 'Phone number';
+        document.getElementById('flRefLabel').value = fl.referenceLabel || 'Transaction reference';
+        document.getElementById('flRefPlaceholder').value = fl.referencePlaceholder || 'Enter your transaction reference (optional)';
+        document.getElementById('flTypeLabel').value = fl.transactionTypeLabel || 'Transaction type';
+        document.getElementById('flTypePlaceholder').value = fl.transactionTypePlaceholder || 'Select transaction type';
+        document.getElementById('flMsgLabel').value = fl.messageLabel || 'Additional information';
+        document.getElementById('flSubmitBtn').value = fl.submitButtonText || 'Request a Callback';
+
+        // Dropdown Transaction Types
+        workingTransactionTypes = (cfg.transactionTypes && Array.isArray(cfg.transactionTypes)) 
+            ? JSON.parse(JSON.stringify(cfg.transactionTypes)) 
+            : [
+                { id: '1', value: 'Unknown Transaction', label: "I don't recognize this transaction" },
+                { id: '2', value: 'Payment Issue', label: 'Payment issue' },
+                { id: '3', value: 'Refund', label: 'Refund question' },
+                { id: '4', value: 'Order', label: 'Order question' },
+                { id: '5', value: 'Cancel Order', label: 'Cancel order' },
+                { id: '6', value: 'Other', label: 'Other' }
+            ];
+        renderTypesTable();
+
+        // Mandatory vs Optional Field Controls
+        const rules = cfg.fieldRules || {};
+        document.getElementById('ruleNameReq').checked = (rules.nameRequired !== false);
+        document.getElementById('ruleEmailReq').checked = (rules.emailRequired !== false);
+        document.getElementById('rulePhoneReq').checked = (rules.phoneRequired !== false);
+        document.getElementById('ruleRefReq').checked = Boolean(rules.referenceRequired);
+        document.getElementById('ruleTypeReq').checked = (rules.transactionTypeRequired !== false);
+        document.getElementById('ruleMsgReq').checked = Boolean(rules.messageRequired);
+
+        // Default Country Code & Auto-Detect
+        document.getElementById('cfgAutoDetectCountry').checked = (cfg.autoDetectCountry !== false);
+        document.getElementById('cfgDefaultCountryCode').value = cfg.defaultCountryCode || '+91';
+
+        // Autofill Notice Banner (Edit or Remove)
+        document.getElementById('cfgAutofillBannerEnabled').checked = (cfg.autofillBannerEnabled !== false);
+        document.getElementById('cfgAutofillBannerText').value = cfg.autofillBannerText || 'Your order details have been automatically filled from your request. Please review and complete the remaining fields below.';
+        updateBannerPreview();
+
+        document.getElementById('navBrand').textContent = cfg.brandName || 'Your Company';
+        updateLogoPreview();
+    }
+
+    // LOGO TYPE SWITCH
+    document.getElementById('cfgLogoType').addEventListener('change', function() {
+        const isImage = (this.value === 'image');
+        document.getElementById('imageLogoGroup').style.display = isImage ? 'block' : 'none';
+        document.getElementById('textLogoGroup').style.display = isImage ? 'none' : 'block';
+        updateLogoPreview();
+    });
+
+    // LOGO LIVE PREVIEW
+    function updateLogoPreview() {
+        const type = document.getElementById('cfgLogoType').value;
+        const brand = document.getElementById('cfgBrandName').value || 'Your Company';
+        const badge = document.getElementById('previewBadge');
+        const previewText = document.getElementById('previewText');
+        const previewImg = document.getElementById('previewImg');
+        const previewBrand = document.getElementById('previewBrand');
+
+        previewBrand.textContent = brand;
+
+        if (type === 'image') {
+            const imgUrl = document.getElementById('cfgLogoImageUrl').value;
+            if (imgUrl) {
+                previewImg.src = imgUrl;
+                previewImg.style.display = 'block';
+                previewText.style.display = 'none';
+                badge.style.background = 'transparent';
+            } else {
+                previewImg.style.display = 'none';
+                previewText.style.display = 'inline';
+                previewText.textContent = '🖼️';
+                badge.style.background = '#e2e8f0';
+            }
+        } else {
+            previewImg.style.display = 'none';
+            previewText.style.display = 'inline';
+            previewText.textContent = document.getElementById('cfgLogoText').value || 'P';
+            badge.style.background = document.getElementById('cfgLogoBgColor').value || '#0070ba';
+            previewText.style.color = document.getElementById('cfgLogoTextColor').value || '#ffffff';
+        }
+    }
+
+    ['cfgLogoType', 'cfgBrandName', 'cfgLogoText', 'cfgLogoBgColor', 'cfgLogoTextColor', 'cfgLogoImageUrl'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateLogoPreview);
+    });
+
+    // FILE UPLOAD TO BASE64 CONVERTER FOR LOGO
+    document.getElementById('logoFileInput').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+
+        if (file.size > 1024 * 1024) {
+            alert('Please select an image smaller than 1MB for fastest loading.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('cfgLogoImageUrl').value = e.target.result;
+            updateLogoPreview();
+            showToast('Logo image loaded into preview');
+        };
+        reader.readAsDataURL(file);
+    });
+
+    let workingTransactionTypes = [];
+
+    function renderTypesTable() {
+        const tbody = document.getElementById('typesTableBody');
+        if (!workingTransactionTypes || workingTransactionTypes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:16px; color:var(--text-muted);">No transaction types configured. Click "+ Add Option" to add one.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = workingTransactionTypes.map((t, idx) => `
+            <tr>
+                <td>
+                    <input type="text" class="table-input" value="${escapeHtml(t.label || t.value)}" onchange="updateTypeItem(${idx}, 'label', this.value)" placeholder="e.g. Refund question" style="padding:6px 10px; font-size:13px;">
+                </td>
+                <td>
+                    <input type="text" class="table-input" value="${escapeHtml(t.value)}" onchange="updateTypeItem(${idx}, 'value', this.value)" placeholder="e.g. Refund" style="padding:6px 10px; font-size:13px;">
+                </td>
+                <td style="text-align:center;">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteTypeOption(${idx})" title="Delete option">🗑️</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    window.updateTypeItem = function(index, field, value) {
+        if (workingTransactionTypes[index]) {
+            workingTransactionTypes[index][field] = value.trim();
+            if (field === 'label' && !workingTransactionTypes[index].value) {
+                workingTransactionTypes[index].value = value.trim();
+            }
+        }
+    };
+
+    window.deleteTypeOption = function(index) {
+        workingTransactionTypes.splice(index, 1);
+        renderTypesTable();
+    };
+
+    document.getElementById('addTypeBtn').addEventListener('click', function() {
+        workingTransactionTypes.push({
+            id: 'type_' + Date.now(),
+            label: 'New Issue / Inquiry',
+            value: 'New Issue'
+        });
+        renderTypesTable();
+    });
+
+    document.getElementById('resetTypesBtn').addEventListener('click', function() {
+        if (!confirm('Reset dropdown options to standard defaults?')) return;
+        workingTransactionTypes = [
+            { id: '1', value: 'Unknown Transaction', label: "I don't recognize this transaction" },
+            { id: '2', value: 'Payment Issue', label: 'Payment issue' },
+            { id: '3', value: 'Refund', label: 'Refund question' },
+            { id: '4', value: 'Order', label: 'Order question' },
+            { id: '5', value: 'Cancel Order', label: 'Cancel order' },
+            { id: '6', value: 'Other', label: 'Other' }
+        ];
+        renderTypesTable();
+        showToast('Reset to default transaction types');
+    });
+
+    // SAVE CONTENT HANDLER
+    document.getElementById('saveContentBtn').addEventListener('click', async function() {
+        const token = getAuthToken();
+        const payload = {
+            ...currentSettings,
+            brandName: document.getElementById('cfgBrandName').value,
+            themeColor: document.getElementById('cfgThemeColor').value,
+            logoType: document.getElementById('cfgLogoType').value,
+            logoText: document.getElementById('cfgLogoText').value,
+            logoBgColor: document.getElementById('cfgLogoBgColor').value,
+            logoTextColor: document.getElementById('cfgLogoTextColor').value,
+            logoImageUrl: document.getElementById('cfgLogoImageUrl').value,
+            pageTitle: document.getElementById('cfgPageTitle').value,
+            headerTitle: document.getElementById('cfgHeaderTitle').value,
+            headerSubtitle: document.getElementById('cfgHeaderSubtitle').value,
+            infoTitle: document.getElementById('cfgInfoTitle').value,
+            infoBoxText: document.getElementById('cfgInfoText').value,
+            successTitle: document.getElementById('cfgSuccessTitle').value,
+            successMessage: document.getElementById('cfgSuccessMessage').value,
+            securityNote: document.getElementById('cfgSecurityNote').value,
+            footerText: document.getElementById('cfgFooterText').value,
+            transactionTypes: workingTransactionTypes,
+            fieldLabels: {
+                nameLabel: document.getElementById('flNameLabel').value,
+                namePlaceholder: document.getElementById('flNamePlaceholder').value,
+                emailLabel: document.getElementById('flEmailLabel').value,
+                emailPlaceholder: document.getElementById('flEmailPlaceholder').value,
+                phoneLabel: document.getElementById('flPhoneLabel').value,
+                phonePlaceholder: document.getElementById('flPhonePlaceholder').value,
+                referenceLabel: document.getElementById('flRefLabel').value,
+                referencePlaceholder: document.getElementById('flRefPlaceholder').value,
+                transactionTypeLabel: document.getElementById('flTypeLabel').value,
+                transactionTypePlaceholder: document.getElementById('flTypePlaceholder').value,
+                messageLabel: document.getElementById('flMsgLabel').value,
+                submitButtonText: document.getElementById('flSubmitBtn').value
+            },
+            fieldRules: {
+                nameRequired: document.getElementById('ruleNameReq').checked,
+                emailRequired: document.getElementById('ruleEmailReq').checked,
+                phoneRequired: document.getElementById('rulePhoneReq').checked,
+                referenceRequired: document.getElementById('ruleRefReq').checked,
+                transactionTypeRequired: document.getElementById('ruleTypeReq').checked,
+                messageRequired: document.getElementById('ruleMsgReq').checked
+            },
+            autoDetectCountry: document.getElementById('cfgAutoDetectCountry').checked,
+            defaultCountryCode: document.getElementById('cfgDefaultCountryCode').value,
+            autofillBannerEnabled: document.getElementById('cfgAutofillBannerEnabled').checked,
+            autofillBannerText: document.getElementById('cfgAutofillBannerText').value.trim()
+        };
+
+        try {
+            const res = await fetch('/api/content', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                const data = await res.json();
+                currentSettings = data.settings || payload;
+                if (data.dbStatus) updateDbStatus(data.dbStatus);
+                document.getElementById('navBrand').textContent = payload.brandName || 'Your Company';
+                showToast('Form content and branding saved successfully!');
+            } else {
+                alert('Failed to save settings.');
+            }
+        } catch (err) {
+            alert('Network error saving settings.');
+        }
+    });
+
+    // SAVE SECURITY HANDLER
+    document.getElementById('saveSecurityBtn').addEventListener('click', async function() {
+        const token = getAuthToken();
+        const payload = {
+            ...currentSettings,
+            honeypotEnabled: document.getElementById('cfgHoneypotEnabled').checked,
+            minSubmissionSeconds: parseFloat(document.getElementById('cfgMinSpeed').value) || 2.5,
+            turnstileSiteKey: document.getElementById('cfgTurnstileSiteKey').value.trim(),
+            turnstileSecretKey: document.getElementById('cfgTurnstileSecretKey').value.trim()
+        };
+
+        try {
+            const res = await fetch('/api/content', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                currentSettings = payload;
+                showToast('Anti-bot security settings updated!');
+            } else {
+                alert('Failed to update security settings.');
+            }
+        } catch (err) {
+            alert('Network error updating security settings.');
+        }
+    });
+
+    // EMAIL PROVIDER TOGGLE
+    function updateEmailProviderVisibility() {
+        const provider = document.getElementById('cfgEmailProvider').value;
+        const isMailtrap = (provider === 'mailtrap_api');
+        document.getElementById('mailtrapApiGroup').style.display = isMailtrap ? 'block' : 'none';
+        document.getElementById('smtpSettingsGroup').style.display = isMailtrap ? 'none' : 'block';
+    }
+    document.getElementById('cfgEmailProvider').addEventListener('change', updateEmailProviderVisibility);
+
+    // SAVE EMAIL SETTINGS HANDLER
+    document.getElementById('saveEmailBtn').addEventListener('click', async function() {
+        const token = getAuthToken();
+        const payload = {
+            ...currentSettings,
+            emailNotificationsEnabled: document.getElementById('cfgEmailEnabled').checked,
+            notificationRecipientEmail: document.getElementById('cfgNotificationRecipient').value.trim(),
+            emailProvider: document.getElementById('cfgEmailProvider').value,
+            smtpHost: document.getElementById('cfgSmtpHost').value.trim(),
+            smtpPort: parseInt(document.getElementById('cfgSmtpPort').value, 10) || 587,
+            smtpUser: document.getElementById('cfgSmtpUser').value.trim(),
+            smtpPass: document.getElementById('cfgSmtpPass').value,
+            smtpFromEmail: document.getElementById('cfgSmtpFromEmail').value.trim(),
+            smtpFromName: document.getElementById('cfgSmtpFromName').value.trim(),
+            smtpSecure: document.getElementById('cfgSmtpSecure').checked,
+            mailtrapApiToken: document.getElementById('cfgMailtrapApiToken').value.trim(),
+            mailtrapFromEmail: document.getElementById('cfgMailtrapFromEmail').value.trim(),
+            mailtrapFromName: document.getElementById('cfgMailtrapFromName').value.trim()
+        };
+
+        try {
+            const res = await fetch('/api/content', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                currentSettings = payload;
+                showToast('Email & SMTP notification settings saved!');
+            } else {
+                alert('Failed to save email settings.');
+            }
+        } catch (err) {
+            alert('Network error saving email settings.');
+        }
+    });
+
+    // SEND TEST EMAIL HANDLER
+    document.getElementById('testEmailBtn').addEventListener('click', async function() {
+        const token = getAuthToken();
+        const currentRecipient = document.getElementById('cfgNotificationRecipient').value.trim();
+        const targetEmail = prompt('Enter the destination email address for the test notification:', currentRecipient || '');
+        if (!targetEmail) return;
+
+        const btn = document.getElementById('testEmailBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Dispatching...';
+
+        const transientConfig = {
+            brandName: document.getElementById('cfgBrandName').value || 'Your Company',
+            emailProvider: document.getElementById('cfgEmailProvider').value,
+            smtpHost: document.getElementById('cfgSmtpHost').value.trim(),
+            smtpPort: parseInt(document.getElementById('cfgSmtpPort').value, 10) || 587,
+            smtpUser: document.getElementById('cfgSmtpUser').value.trim(),
+            smtpPass: document.getElementById('cfgSmtpPass').value,
+            smtpFromEmail: document.getElementById('cfgSmtpFromEmail').value.trim(),
+            smtpFromName: document.getElementById('cfgSmtpFromName').value.trim(),
+            smtpSecure: document.getElementById('cfgSmtpSecure').checked,
+            mailtrapApiToken: document.getElementById('cfgMailtrapApiToken').value.trim(),
+            mailtrapFromEmail: document.getElementById('cfgMailtrapFromEmail').value.trim(),
+            mailtrapFromName: document.getElementById('cfgMailtrapFromName').value.trim()
+        };
+
+        try {
+            const res = await fetch('/api/send-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ test: true, targetEmail, config: transientConfig })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                showToast(`✅ ${data.message}`);
+                alert(`Success!\n${data.message}`);
+            } else {
+                alert(`❌ Test Email Failed:\n\n${data.message || 'Unknown error occurred. Please verify host, port, user and credentials.'}`);
+            }
+        } catch (err) {
+            alert('Network error while dispatching test email: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🧪 Send Test Email';
+        }
+    });
+
+    // RESEND EMAIL FOR LEAD
+    document.getElementById('resendLeadEmailBtn').addEventListener('click', async function() {
+        if (!activeModalLeadId) return;
+        const token = getAuthToken();
+        const btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        try {
+            const res = await fetch('/api/send-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ leadId: activeModalLeadId })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                showToast('Notification email dispatched for this request!');
+            } else {
+                alert('Could not dispatch notification: ' + (data.message || 'Please check email settings.'));
+            }
+        } catch (err) {
+            alert('Network error: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '✉️ Send/Resend Email';
+        }
+    });
+
+    // CMS URL GENERATOR HELPERS
+    window.copyCmsUrl = function(elementId) {
+        const input = document.getElementById(elementId);
+        if (!input) return;
+        navigator.clipboard.writeText(input.value).then(() => {
+            showToast('📋 CMS Target URL copied to clipboard!');
+        }).catch(() => {
+            input.select();
+            document.execCommand('copy');
+            showToast('📋 Copied!');
+        });
+    };
+
+    window.updateLiveTestUrl = function() {
+        const origin = window.location.origin;
+        const name = encodeURIComponent(document.getElementById('testCmsName').value || 'Alex Morgan');
+        const email = encodeURIComponent(document.getElementById('testCmsEmail').value || 'alex@example.com');
+        const txn = encodeURIComponent(document.getElementById('testCmsTxn').value || 'TXN-984210');
+        const url = `${origin}/?ref=${txn}&name=${name}&email=${email}`;
+        const liveInput = document.getElementById('liveTestUrl');
+        if (liveInput) liveInput.value = url;
+    };
+
+    window.openTestLiveUrl = function() {
+        const url = document.getElementById('liveTestUrl').value;
+        if (url) window.open(url, '_blank');
+    };
+
+    function initCmsLinkFormats() {
+        const origin = window.location.origin;
+        const f1 = document.getElementById('cmsUrlFormat1');
+        const f2 = document.getElementById('cmsUrlFormat2');
+        if (f1) f1.value = `${origin}/?name={{Name}}&email={{Email}}&ref={{TransactionID}}`;
+        if (f2) f2.value = `${origin}/{{TransactionID}}?name={{Name}}&email={{Email}}`;
+        updateLiveTestUrl();
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // ==========================================
+    // AUTOFILL BANNER PREVIEW & CONTROLS
+    // ==========================================
+    function updateBannerPreview() {
+        const enabledCheckbox = document.getElementById('cfgAutofillBannerEnabled');
+        const textInput = document.getElementById('cfgAutofillBannerText');
+        const previewBox = document.getElementById('adminBannerPreviewBox');
+        const previewText = document.getElementById('adminBannerPreviewText');
+        const hiddenNotice = document.getElementById('adminBannerHiddenNotice');
+
+        if (!enabledCheckbox || !textInput) return;
+
+        const isEnabled = enabledCheckbox.checked;
+        const text = textInput.value.trim() || 'Your order details have been automatically filled from your request. Please review and complete the remaining fields below.';
+
+        if (previewText) previewText.textContent = text;
+
+        if (isEnabled) {
+            if (previewBox) previewBox.style.display = 'flex';
+            if (hiddenNotice) hiddenNotice.style.display = 'none';
+        } else {
+            if (previewBox) previewBox.style.display = 'none';
+            if (hiddenNotice) hiddenNotice.style.display = 'block';
+        }
+    }
+
+    document.getElementById('cfgAutofillBannerEnabled').addEventListener('change', updateBannerPreview);
+    document.getElementById('cfgAutofillBannerText').addEventListener('input', updateBannerPreview);
+
+    // ==========================================
+    // VISITOR ANALYTICS TRACKING & LOG
+    // ==========================================
+    let allVisitors = [];
+    let analyticsAutoRefreshTimer = null;
+
+    async function fetchAnalytics() {
+        const token = getAuthToken();
+        const updatedLabel = document.getElementById('analyticsLastUpdated');
+        if (updatedLabel) updatedLabel.textContent = 'Refreshing...';
+
+        try {
+            const res = await fetch('/api/analytics', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const a = data.analytics || {};
+                allVisitors = a.recentVisitors || [];
+
+                // Stats Cards
+                document.getElementById('analyticsTotalViews').textContent = (a.totalViews || 0).toLocaleString();
+                document.getElementById('analyticsUniqueVisitors').textContent = (a.uniqueVisitors || 0).toLocaleString();
+                document.getElementById('analyticsTodayViews').textContent = (a.todayViews || 0).toLocaleString();
+                document.getElementById('analyticsTodayUnique').textContent = (a.todayUnique || 0).toLocaleString();
+                document.getElementById('analyticsConversionRate').textContent = `${a.conversionRate || '0.0'}%`;
+
+                // Device Breakdown
+                const dev = a.devices || { Desktop: 0, Mobile: 0, Tablet: 0 };
+                const totalDev = (dev.Desktop || 0) + (dev.Mobile || 0) + (dev.Tablet || 0) || 1;
+                const deskPct = Math.round(((dev.Desktop || 0) / totalDev) * 100);
+                const mobPct = Math.round(((dev.Mobile || 0) / totalDev) * 100);
+                const tabPct = Math.max(0, 100 - deskPct - mobPct);
+
+                document.getElementById('devDesktopPct').textContent = `${deskPct}% (${dev.Desktop || 0})`;
+                document.getElementById('devDesktopBar').style.width = `${deskPct}%`;
+                document.getElementById('devMobilePct').textContent = `${mobPct}% (${dev.Mobile || 0})`;
+                document.getElementById('devMobileBar').style.width = `${mobPct}%`;
+                document.getElementById('devTabletPct').textContent = `${tabPct}% (${dev.Tablet || 0})`;
+                document.getElementById('devTabletBar').style.width = `${tabPct}%`;
+
+                // Browser Tags
+                const br = a.browsers || {};
+                const tagsContainer = document.getElementById('browserTags');
+                if (tagsContainer) {
+                    const keys = Object.keys(br);
+                    tagsContainer.innerHTML = keys.map(k => `
+                        <span class="badge" style="background:#f1f5f9; color:#334155; font-size:12px; padding:4px 8px;">
+                            ${escapeHtml(k)}: ${br[k]}
+                        </span>
+                    `).join('') || '<span style="color:var(--text-muted); font-size:12px;">No browsers recorded</span>';
+                }
+
+                // Referrers List
+                const refObj = a.referrers || {};
+                const refContainer = document.getElementById('referrersList');
+                if (refContainer) {
+                    const keys = Object.keys(refObj);
+                    if (keys.length === 0) {
+                        refContainer.innerHTML = '<div style="color:var(--text-muted); padding:10px 0;">No referrer data recorded yet.</div>';
+                    } else {
+                        refContainer.innerHTML = keys.slice(0, 8).map(r => `
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #f1f5f9;">
+                                <span style="font-family:monospace; color:#0369a1; word-break:break-all; max-width:80%; font-size:12px;">${escapeHtml(r)}</span>
+                                <span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:600;">${refObj[r]} visits</span>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                const searchVal = document.getElementById('visitorSearch').value.trim();
+                renderVisitors(searchVal);
+
+                if (data.dbStatus) updateDbStatus(data.dbStatus);
+
+                if (updatedLabel) updatedLabel.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+            }
+        } catch (err) {
+            console.error('Error fetching analytics:', err);
+            if (updatedLabel) updatedLabel.textContent = 'Update failed';
+        }
+    }
+
+    function renderVisitors(searchQuery = '') {
+        const tbody = document.getElementById('visitorsTableBody');
+        if (!tbody) return;
+
+        let list = allVisitors;
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            list = list.filter(v =>
+                (v.client_ip && v.client_ip.toLowerCase().includes(q)) ||
+                (v.path && v.path.toLowerCase().includes(q)) ||
+                (v.referrer && v.referrer.toLowerCase().includes(q)) ||
+                (v.device && v.device.toLowerCase().includes(q)) ||
+                (v.browser && v.browser.toLowerCase().includes(q)) ||
+                (v.os && v.os.toLowerCase().includes(q))
+            );
+        }
+
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">
+                ${searchQuery ? 'No visitors match your search.' : 'No visitor hits recorded yet. Visit the public form in another tab to see live hits appear here!'}
+            </td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = list.map(v => {
+            const timeAgo = formatTimeAgo(v.timestamp);
+            const timeStr = v.timestamp ? new Date(v.timestamp).toLocaleString() : 'N/A';
+            const isPrefilled = v.path && (v.path.includes('?') || v.path.length > 5);
+
+            let devIcon = '💻';
+            if (v.device === 'Mobile') devIcon = '📱';
+            else if (v.device === 'Tablet') devIcon = '📟';
+
+            return `
+                <tr>
+                    <td>
+                        <div style="font-family:monospace; font-weight:600; color:#1e293b; display:flex; align-items:center; gap:6px;">
+                            <span>🌐</span>
+                            <span>${escapeHtml(v.client_ip)}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-weight:500; color:var(--text);">${escapeHtml(timeAgo)}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(timeStr)}</div>
+                    </td>
+                    <td>
+                        <div style="font-family:monospace; font-size:12px; color:#0369a1; word-break:break-all;">
+                            ${escapeHtml(v.path || '/')}
+                        </div>
+                        ${isPrefilled ? '<span style="font-size:10px; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; font-weight:600;">Pre-filled Link</span>' : ''}
+                    </td>
+                    <td>
+                        <div style="font-size:13px; font-weight:500;">${devIcon} ${escapeHtml(v.os || '')} · ${escapeHtml(v.browser || 'Browser')}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(v.device || 'Desktop')} ${v.screen ? '· ' + escapeHtml(v.screen) : ''}</div>
+                    </td>
+                    <td>
+                        <div style="font-size:12px; color:var(--text); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(v.referrer || 'Direct')}">
+                            ${escapeHtml(v.referrer || 'Direct')}
+                        </div>
+                    </td>
+                    <td style="text-align:center;">
+                        <a href="https://ipinfo.io/${encodeURIComponent(v.client_ip)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="font-size:11px; padding:3px 8px;" title="View IP Geolocation, City and ISP on ipinfo.io">
+                            Lookup IP ↗
+                        </a>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function formatTimeAgo(isoString) {
+        if (!isoString) return 'Just now';
+        const diffMs = Date.now() - new Date(isoString).getTime();
+        const diffSec = Math.floor(diffMs / 1000);
+        if (diffSec < 45) return 'Just now';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHour = Math.floor(diffMin / 60);
+        if (diffHour < 24) return `${diffHour}h ago`;
+        const diffDays = Math.floor(diffHour / 24);
+        return `${diffDays}d ago`;
+    }
+
+    document.getElementById('refreshAnalyticsBtn').addEventListener('click', () => {
+        showToast('Refreshing analytics...');
+        fetchAnalytics();
+    });
+
+    document.getElementById('visitorSearch').addEventListener('input', function() {
+        renderVisitors(this.value.trim());
+    });
+
+    document.getElementById('analyticsAutoRefresh').addEventListener('change', function() {
+        if (this.checked) {
+            analyticsAutoRefreshTimer = setInterval(fetchAnalytics, 30000);
+            showToast('Auto-refresh enabled (every 30 seconds)');
+        } else {
+            if (analyticsAutoRefreshTimer) clearInterval(analyticsAutoRefreshTimer);
+            analyticsAutoRefreshTimer = null;
+            showToast('Auto-refresh paused');
+        }
+    });
+
+    // ==========================================
+    // DATABASE CONNECTION & STATUS MODAL
+    // ==========================================
+    let currentDbStatus = null;
+
+    function updateDbStatus(status) {
+        currentDbStatus = status;
+        const badge = document.getElementById('dbStatusBadge');
+        const warningBanner = document.getElementById('dbWarningBanner');
+
+        if (status.isPersistent) {
+            if (badge) {
+                badge.className = 'badge-db connected';
+                badge.innerHTML = `🟢 ${escapeHtml(status.providerName)}`;
+            }
+            if (warningBanner) warningBanner.style.display = 'none';
+        } else {
+            if (badge) {
+                badge.className = 'badge-db warning';
+                badge.innerHTML = `⚠️ DB: Ephemeral (Click to fix)`;
+            }
+            if (warningBanner) warningBanner.style.display = 'block';
+        }
+    }
+
+    window.openDbModal = function() {
+        const modal = document.getElementById('dbModal');
+        const body = document.getElementById('dbModalBody');
+        if (!modal || !body) return;
+
+        const isOk = currentDbStatus && currentDbStatus.isPersistent;
+        const provider = currentDbStatus ? currentDbStatus.providerName : 'In-Memory';
+
+        body.innerHTML = `
+            <div style="padding:14px; border-radius:8px; margin-bottom:18px; ${isOk ? 'background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;' : 'background:#fffbeb; border:1px solid #fde68a; color:#92400e;'}">
+                <div style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; margin-bottom:4px;">
+                    <span>${isOk ? '🟢' : '⚠️'}</span>
+                    <span>Database Status: ${escapeHtml(provider)}</span>
+                </div>
+                <div style="font-size:13px;">
+                    ${isOk ? 'All customer callback requests, form settings, and visitor traffic logs are permanently stored.' : 'Warning: Form is currently running in temporary RAM. On Vercel, requests will be lost when serverless lambdas restart.'}
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong style="color:var(--primary-dark); font-size:14px;">⚡ Recommended Free Database: Upstash Redis (100% Free, Zero SQL Tables)</strong>
+                    <span class="badge" style="background:#dcfce7; color:#15803d; font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600;">30-Second Setup</span>
+                </div>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+                    Unlike Supabase which requires creating PostgreSQL tables, SQL schemas, and RLS policies, <strong>Upstash Redis requires ZERO tables and ZERO configuration</strong>!
+                </p>
+
+                <ol style="margin:0 0 14px 20px; font-size:13px; line-height:1.8; color:#1e293b;">
+                    <li>Go to <a href="https://console.upstash.com" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:underline;">console.upstash.com ↗</a> and sign in (Free forever, no credit card required).</li>
+                    <li>Click <strong>"Create Database"</strong> (select Primary Free Tier, name it e.g. <code>callback-db</code>).</li>
+                    <li>Scroll down to the <strong>"REST API"</strong> tab and copy these two values:</li>
+                </ol>
+
+                <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; font-family:monospace; font-size:12px; margin-bottom:12px;">
+                    <div style="color:#0369a1; margin-bottom:4px;"><strong>Variable 1:</strong> UPSTASH_REDIS_REST_URL</div>
+                    <div style="color:#0369a1;"><strong>Variable 2:</strong> UPSTASH_REDIS_REST_TOKEN</div>
+                </div>
+
+                <ol start="4" style="margin:0 0 14px 20px; font-size:13px; line-height:1.8; color:#1e293b;">
+                    <li>Open your <strong>Vercel Project Dashboard</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Environment Variables</strong>.</li>
+                    <li>Paste both variables and click <strong>Save</strong>.</li>
+                    <li>Go to <strong>Deployments</strong> on Vercel and click <strong>Redeploy</strong>!</li>
+                </ol>
+                <div style="font-size:12px; color:#166534; background:#dcfce7; padding:8px 12px; border-radius:6px;">
+                    ✅ Done! Your form will instantly save every submission, customer note, and visitor IP permanently.
+                </div>
+            </div>
+
+            <div style="font-size:12px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:12px;">
+                <strong>Prefer Supabase?</strong> You can also add <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel. Ensure you ran <code>schema.sql</code> in the Supabase SQL editor.
+            </div>
+        `;
+
+        modal.style.display = 'flex';
+    };
+
+    window.closeDbModal = function() {
+        const modal = document.getElementById('dbModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    document.getElementById('closeDbModalBtn').addEventListener('click', window.closeDbModal);
+    document.getElementById('recheckDbBtn').addEventListener('click', async () => {
+        showToast('Checking database connection...');
+        await Promise.all([fetchLeads(), fetchAnalytics()]);
+        window.openDbModal();
+    });
+
+    // Startup check
+    checkAuth();
+})();
+</script>
+
+</body>
+</html>

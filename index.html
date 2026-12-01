@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title id="docTitle">Report a Transaction &amp; Cancel Order</title>
+
+<!-- Anti-Bot / Meta Tags -->
+<meta name="robots" content="index, follow">
+<meta name="description" content="Request a callback regarding your transaction or account support.">
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    :root {
+        --primary-color: #0070ba;
+        --primary-dark: #003087;
+        --primary-hover: #005ea6;
+        --primary-light: #eaf3fb;
+        --bg-color: #f4f6fa;
+        --card-bg: #ffffff;
+        --text-color: #1a202c;
+        --text-muted: #64748b;
+        --border-color: #d1d5db;
+        --border-focus: #0070ba;
+        --border-radius: 12px;
+        --input-radius: 8px;
+        --success: #10b981;
+        --error: #ef4444;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg-color);
+        background-image: radial-gradient(at 50% 0%, rgba(0, 112, 186, 0.05) 0%, transparent 65%);
+        color: var(--text-color);
+        min-height: 100vh;
+        padding: 36px 16px 50px;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* PAGE CONTAINER */
+    .page {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+    }
+
+    /* LOGO & BRANDING */
+    .logo-area {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        font-size: 28px;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(0, 112, 186, 0.22);
+        overflow: hidden;
+        transition: transform 0.2s ease;
+    }
+
+    .logo:hover {
+        transform: translateY(-1px);
+    }
+
+    .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .brand-name {
+        margin-top: 10px;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--primary-dark);
+        letter-spacing: -0.01em;
+    }
+
+    /* CARD DESIGN */
+    .card {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 20px 25px -5px rgba(0, 0, 0, 0.03);
+        padding: 36px;
+        position: relative;
+        transition: box-shadow 0.2s ease;
+    }
+
+    /* TRUST BADGE */
+    .trust-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--primary-light);
+        color: var(--primary-dark);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 4px 10px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* HEADER */
+    .header {
+        text-align: center;
+        margin-bottom: 26px;
+    }
+
+    .header h1 {
+        color: var(--primary-dark);
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: -0.02em;
+    }
+
+    .header p {
+        color: var(--text-muted);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* INFO BOX */
+    .info-box {
+        background: #f0f7ff;
+        border: 1px solid #d0e7ff;
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin-bottom: 24px;
+        color: #274765;
+        font-size: 13px;
+        line-height: 1.5;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .info-icon {
+        flex-shrink: 0;
+        font-size: 18px;
+        line-height: 1;
+        margin-top: 2px;
+    }
+
+    .info-title {
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 2px;
+    }
+
+    /* FORM ALERTS */
+    .success {
+        display: none;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 22px;
+        font-size: 14px;
+        line-height: 1.5;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.08);
+    }
+
+    .success strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 15px;
+    }
+
+    .error-alert {
+        display: none;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 22px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .error-alert strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    /* AUTOFILL NOTICE BANNER */
+    .autofill-banner {
+        display: none;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        border-radius: 8px;
+        padding: 11px 14px;
+        margin-bottom: 22px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.5;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* FORM CONTROLS */
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #374151;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .required {
+        color: #dc2626;
+        margin-left: 3px;
+    }
+
+    /* INPUT FIELD WITH ICON WRAPPER */
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .field-icon {
+        position: absolute;
+        left: 14px;
+        color: #9ca3af;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.15s ease;
+    }
+
+    .field-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+        width: 100%;
+        border: 1px solid var(--border-color);
+        background: #ffffff;
+        border-radius: var(--input-radius);
+        padding: 12px 14px 12px 42px; /* padding-left for icon */
+        font-size: 15px;
+        color: #111827;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.15);
+    }
+
+    .input-wrapper:focus-within .field-icon {
+        color: var(--primary-color);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: #9ca3af;
+    }
+
+    /* SELECT WITH CUSTOM ARROW */
+    .select-wrapper {
+        position: relative;
+    }
+
+    .select-arrow {
+        position: absolute;
+        right: 14px;
+        pointer-events: none;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+    }
+
+    .select-arrow svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    select {
+        cursor: pointer;
+        padding-right: 36px;
+    }
+
+    /* PHONE NUMBER ROW */
+    .phone-row {
+        display: flex;
+        gap: 8px;
+    }
+
+    .country-code-wrapper {
+        width: 140px;
+        flex-shrink: 0;
+        position: relative;
+    }
+
+    .country-code-wrapper select {
+        padding-left: 12px;
+        font-size: 14px;
+    }
+
+    .phone-number-wrapper {
+        flex: 1;
+        position: relative;
+    }
+
+    /* TEXTAREA */
+    textarea {
+        min-height: 100px;
+        resize: vertical;
+        padding: 12px 14px;
+        line-height: 1.5;
+    }
+
+    .char-counter {
+        text-align: right;
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 4px;
+    }
+
+    /* HONEYPOT ANTI-BOT FIELDS */
+    .hp-field {
+        position: absolute !important;
+        left: -9999px !important;
+        top: -9999px !important;
+        width: 0 !important;
+        height: 0 !important;
+        opacity: 0 !important;
+        z-index: -1 !important;
+        pointer-events: none !important;
+    }
+
+    /* SUBMIT BUTTON */
+    .submit-button {
+        width: 100%;
+        border: none;
+        background: var(--primary-color);
+        color: #ffffff;
+        padding: 14px 22px;
+        border-radius: 24px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+        box-shadow: 0 4px 14px rgba(0, 112, 186, 0.28);
+        transition: all 0.18s ease;
+    }
+
+    .submit-button:hover:not(:disabled) {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(0, 112, 186, 0.35);
+    }
+
+    .submit-button:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .submit-button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* SPINNER */
+    .spinner {
+        display: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #ffffff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* SECURITY NOTE */
+    .security-note {
+        text-align: center;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.5;
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    /* FOOTER */
+    .footer {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 24px;
+        line-height: 1.6;
+    }
+
+    /* CLOUDFLARE TURNSTILE WIDGET CONTAINER */
+    #turnstile-container {
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 600px) {
+        body { padding: 20px 12px 40px; }
+        .card { padding: 26px 20px; border-radius: 12px; }
+        .header h1 { font-size: 22px; }
+        .country-code-wrapper { width: 110px; }
+    }
+
+    @media (max-width: 400px) {
+        .card { padding: 22px 16px; }
+        .phone-row { flex-direction: column; }
+        .country-code-wrapper { width: 100%; }
+        .country-code-wrapper select { padding-left: 14px; }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- LOGO AREA -->
+    <div class="logo-area">
+        <div class="logo" id="logoElement">
+            <span id="logoText">P</span>
+            <img id="logoImg" src="" alt="Logo" style="display:none;">
+        </div>
+        <div class="brand-name" id="brandName">Your Company</div>
+    </div>
+
+    <!-- MAIN FORM CARD -->
+    <div class="card">
+
+        <div style="text-align:center;">
+            <div class="trust-badge">
+                <span>🔒</span> Official Support &bull; SSL Secured
+            </div>
+        </div>
+
+        <div class="header">
+            <h1 id="headerTitle">Report a Transaction</h1>
+            <p id="headerSubtitle">
+                If you have a question or concern about a transaction,
+                please provide your details below and request a callback.
+            </p>
+        </div>
+
+        <!-- INFORMATION BOX -->
+        <div class="info-box" id="infoBox">
+            <div class="info-icon">💡</div>
+            <div>
+                <div class="info-title" id="infoTitle">Need help with a transaction?</div>
+                <span id="infoBody">
+                    Our support team will review your request and contact you
+                    using the phone number you provide.
+                </span>
+            </div>
+        </div>
+
+        <!-- SUCCESS ALERT -->
+        <div class="success" id="successMessage" role="alert" aria-live="polite">
+            <strong id="successTitle">✓ Request submitted successfully</strong>
+            <span id="successBody">
+                Thank you. Your callback request has been received.
+                A support representative can contact you using the details provided.
+            </span>
+        </div>
+
+        <!-- ERROR ALERT -->
+        <div class="error-alert" id="errorMessage" role="alert" aria-live="assertive">
+            <strong id="errorTitle">⚠️ Submission Error</strong>
+            <span id="errorBody">Please check your inputs and try again.</span>
+        </div>
+
+        <!-- PRE-FILLED DETAILS BANNER (Triggered when parameters exist in URL) -->
+        <div class="autofill-banner" id="autofillNotice">
+            <span style="font-size:18px;">✨</span>
+            <span id="autofillNoticeText">Your order details have been automatically filled from your request. Please review and complete the remaining fields below.</span>
+        </div>
+
+        <!-- CALLBACK FORM -->
+        <form id="callbackForm" novalidate>
+
+            <!-- ANTI-BOT HONEYPOTS (Bait for automated bots) -->
+            <div class="hp-field" aria-hidden="true">
+                <label for="_hp_company">Company</label>
+                <input type="text" id="_hp_company" name="_hp_company" tabindex="-1" autocomplete="off">
+                <label for="_hp_website">Website</label>
+                <input type="text" id="_hp_website" name="_hp_website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <!-- TIME-GATE TOKEN -->
+            <input type="hidden" id="_ts" name="_ts" value="">
+
+            <!-- 1. FULL NAME -->
+            <div class="form-group">
+                <label for="name">
+                    <span id="lblFullName">Full name</span>
+                    <span class="required" id="reqName">*</span>
+                </label>
+                <div class="input-wrapper">
+                    <span class="field-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </span>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- 2. EMAIL ADDRESS -->
+            <div class="form-group">
+                <label for="email">
+                    <span id="lblEmail">Email address</span>
+                    <span class="required" id="reqEmail">*</span>
+                </label>
+                <div class="input-wrapper">
+                    <span class="field-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    </span>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- 3. PHONE NUMBER -->
+            <div class="form-group">
+                <label for="phone">
+                    <span id="lblPhone">Phone number</span>
+                    <span class="required" id="reqPhone">*</span>
+                </label>
+                <div class="phone-row">
+                    <div class="country-code-wrapper select-wrapper">
+                        <select class="country-code" id="country" name="country" aria-label="Country Code">
+                            <option value="+1">US/CA (+1)</option>
+                            <option value="+44">UK (+44)</option>
+                            <option value="+61">AU (+61)</option>
+                            <option value="+64">NZ (+64)</option>
+                            <option value="+91" selected>IN (+91)</option>
+                            <option value="+65">SG (+65)</option>
+                            <option value="+971">AE (+971)</option>
+                            <option value="+49">DE (+49)</option>
+                            <option value="+33">FR (+33)</option>
+                            <option value="+81">JP (+81)</option>
+                        </select>
+                        <span class="select-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </div>
+
+                    <div class="phone-number-wrapper input-wrapper">
+                        <span class="field-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        </span>
+                        <input
+                            type="tel"
+                            class="phone-number"
+                            id="phone"
+                            name="phone"
+                            placeholder="Phone number"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. TRANSACTION REFERENCE -->
+            <div class="form-group">
+                <label for="reference">
+                    <span id="lblReference">Transaction reference</span>
+                    <span class="required" id="reqRef" style="display:none;">*</span>
+                </label>
+                <div class="input-wrapper">
+                    <span class="field-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </span>
+                    <input
+                        type="text"
+                        id="reference"
+                        name="reference"
+                        placeholder="Enter your transaction reference (optional)"
+                    >
+                </div>
+            </div>
+
+            <!-- 5. TRANSACTION TYPE (EDITABLE DYNAMICALLY FROM ADMIN DASHBOARD) -->
+            <div class="form-group">
+                <label for="transactionType">
+                    <span id="lblTransactionType">Transaction type</span>
+                    <span class="required" id="reqType">*</span>
+                </label>
+                <div class="select-wrapper input-wrapper">
+                    <span class="field-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </span>
+                    <select id="transactionType" name="transactionType" required>
+                        <option value="" id="optDefaultType">Select transaction type</option>
+                        <option value="Unknown Transaction">I don't recognize this transaction</option>
+                        <option value="Payment Issue">Payment issue</option>
+                        <option value="Refund">Refund question</option>
+                        <option value="Order">Order question</option>
+                        <option value="Cancel Order">Cancel order</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span class="select-arrow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </div>
+            </div>
+
+            <!-- 6. MESSAGE -->
+            <div class="form-group">
+                <label for="message">
+                    <span>
+                        <span id="lblMessage">Additional information</span>
+                        <span class="required" id="reqMsg" style="display:none;">*</span>
+                    </span>
+                    <span class="char-counter" id="charCounter">0 / 500</span>
+                </label>
+                <textarea
+                    id="message"
+                    name="message"
+                    maxlength="500"
+                    placeholder="Tell us briefly what you need help with..."
+                ></textarea>
+            </div>
+
+            <!-- CLOUDFLARE TURNSTILE (Optional invisible/visible bot check) -->
+            <div id="turnstile-container"></div>
+
+            <!-- SUBMIT BUTTON -->
+            <button type="submit" class="submit-button" id="submitBtn">
+                <span class="spinner" id="btnSpinner"></span>
+                <span id="btnText">Request a Callback</span>
+            </button>
+
+            <!-- SECURITY NOTE -->
+            <div class="security-note" id="securityNote">
+                <span>🛡️</span>
+                <span>For your security, never enter your password, CVV, PIN, or full card number.</span>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer" id="footerText">
+        © 2026 Your Company. All rights reserved.
+    </div>
+
+</div>
+
+<script>
+(function() {
+    // Record page render timestamp for Time-Gate Anti-Bot analysis
+    const pageRenderTimestamp = Date.now();
+    document.getElementById('_ts').value = pageRenderTimestamp;
+
+    // Character counter for message textarea
+    const msgInput = document.getElementById('message');
+    const charCounter = document.getElementById('charCounter');
+    msgInput.addEventListener('input', function() {
+        charCounter.textContent = `${this.value.length} / 500`;
+    });
+
+    // Load dynamic form content, dropdown options & branding from backend API
+    async function loadFormContent() {
+        try {
+            const res = await fetch('/api/content');
+            if (!res.ok) return;
+            const data = await res.json();
+            const cfg = data.settings;
+            if (!cfg) return;
+
+            // Page Title & Headings
+            if (cfg.pageTitle) document.title = cfg.pageTitle;
+            if (cfg.brandName) document.getElementById('brandName').textContent = cfg.brandName;
+            if (cfg.headerTitle) document.getElementById('headerTitle').textContent = cfg.headerTitle;
+            if (cfg.headerSubtitle) document.getElementById('headerSubtitle').textContent = cfg.headerSubtitle;
+
+            // Info Box
+            if (cfg.infoBoxTitle) document.getElementById('infoTitle').textContent = cfg.infoBoxTitle;
+            if (cfg.infoBoxText) document.getElementById('infoBody').textContent = cfg.infoBoxText;
+
+            // Success & Alert Texts
+            if (cfg.successTitle) document.getElementById('successTitle').textContent = '✓ ' + cfg.successTitle;
+            if (cfg.successMessage) document.getElementById('successBody').textContent = cfg.successMessage;
+
+            // Security Note & Footer
+            if (cfg.securityNote) document.getElementById('securityNote').innerHTML = '<span>🛡️</span> ' + cfg.securityNote;
+            if (cfg.footerText) document.getElementById('footerText').textContent = cfg.footerText;
+
+            // Theme Color Accent
+            if (cfg.themeColor) {
+                document.documentElement.style.setProperty('--primary-color', cfg.themeColor);
+                document.documentElement.style.setProperty('--primary-hover', adjustColorBrightness(cfg.themeColor, -15));
+            }
+
+            // Custom Field Labels & Placeholders (Configured in Admin Dashboard)
+            if (cfg.fieldLabels) {
+                const fl = cfg.fieldLabels;
+                if (fl.nameLabel) document.getElementById('lblFullName').textContent = fl.nameLabel;
+                if (fl.namePlaceholder) document.getElementById('name').placeholder = fl.namePlaceholder;
+                if (fl.emailLabel) document.getElementById('lblEmail').textContent = fl.emailLabel;
+                if (fl.emailPlaceholder) document.getElementById('email').placeholder = fl.emailPlaceholder;
+                if (fl.phoneLabel) document.getElementById('lblPhone').textContent = fl.phoneLabel;
+                if (fl.phonePlaceholder) document.getElementById('phone').placeholder = fl.phonePlaceholder;
+                if (fl.referenceLabel) document.getElementById('lblReference').textContent = fl.referenceLabel;
+                if (fl.referencePlaceholder) document.getElementById('reference').placeholder = fl.referencePlaceholder;
+                if (fl.transactionTypeLabel) document.getElementById('lblTransactionType').textContent = fl.transactionTypeLabel;
+                if (fl.transactionTypePlaceholder) document.getElementById('optDefaultType').textContent = fl.transactionTypePlaceholder;
+                if (fl.messageLabel) document.getElementById('lblMessage').textContent = fl.messageLabel;
+                if (fl.messagePlaceholder) document.getElementById('message').placeholder = fl.messagePlaceholder;
+                if (fl.submitButtonText) document.getElementById('btnText').textContent = fl.submitButtonText;
+            }
+
+            // DYNAMIC TRANSACTION TYPE OPTIONS (Configurable in Admin)
+            if (cfg.transactionTypes && Array.isArray(cfg.transactionTypes) && cfg.transactionTypes.length > 0) {
+                const selectEl = document.getElementById('transactionType');
+                const defaultLabel = (cfg.fieldLabels && cfg.fieldLabels.transactionTypePlaceholder) || 'Select transaction type';
+                
+                selectEl.innerHTML = `<option value="">${defaultLabel}</option>`;
+                cfg.transactionTypes.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.value || item.label;
+                    opt.textContent = item.label || item.value;
+                    selectEl.appendChild(opt);
+                });
+            }
+
+            // DYNAMIC COUNTRY CODES (Configurable in Admin)
+            if (cfg.countryCodes && Array.isArray(cfg.countryCodes) && cfg.countryCodes.length > 0) {
+                const countrySelect = document.getElementById('country');
+                countrySelect.innerHTML = '';
+                const defaultCode = cfg.defaultCountryCode || '+91';
+
+                cfg.countryCodes.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.code;
+                    opt.textContent = c.name || `${c.country || ''} (${c.code})`;
+                    if (c.code === defaultCode) {
+                        opt.selected = true;
+                    }
+                    countrySelect.appendChild(opt);
+                });
+                countrySelect.value = defaultCode;
+            } else if (cfg.defaultCountryCode) {
+                const countrySelect = document.getElementById('country');
+                if (countrySelect) countrySelect.value = cfg.defaultCountryCode;
+            }
+
+            // AUTO-DETECT VISITOR COUNTRY FROM IP (When enabled in Admin)
+            if (cfg.autoDetectCountry !== false) {
+                if (cfg.detectedCountry && cfg.detectedCountry.dialCode) {
+                    applyDetectedCountry(cfg.detectedCountry.dialCode, cfg.detectedCountry.name);
+                } else {
+                    detectCountryFromIpClient();
+                }
+            }
+
+            // DYNAMIC MANDATORY / OPTIONAL FIELD RULES
+            const rules = cfg.fieldRules || {
+                nameRequired: true,
+                emailRequired: true,
+                phoneRequired: true,
+                referenceRequired: false,
+                transactionTypeRequired: true,
+                messageRequired: false
+            };
+            window.activeFieldRules = rules;
+
+            const isNameReq = rules.nameRequired !== false;
+            document.getElementById('reqName').style.display = isNameReq ? 'inline' : 'none';
+            document.getElementById('name').required = isNameReq;
+
+            const isEmailReq = rules.emailRequired !== false;
+            document.getElementById('reqEmail').style.display = isEmailReq ? 'inline' : 'none';
+            document.getElementById('email').required = isEmailReq;
+
+            const isPhoneReq = rules.phoneRequired !== false;
+            document.getElementById('reqPhone').style.display = isPhoneReq ? 'inline' : 'none';
+            document.getElementById('phone').required = isPhoneReq;
+
+            const isRefReq = Boolean(rules.referenceRequired);
+            document.getElementById('reqRef').style.display = isRefReq ? 'inline' : 'none';
+            document.getElementById('reference').required = isRefReq;
+
+            const isTypeReq = rules.transactionTypeRequired !== false;
+            document.getElementById('reqType').style.display = isTypeReq ? 'inline' : 'none';
+            document.getElementById('transactionType').required = isTypeReq;
+
+            const isMsgReq = Boolean(rules.messageRequired);
+            document.getElementById('reqMsg').style.display = isMsgReq ? 'inline' : 'none';
+            document.getElementById('message').required = isMsgReq;
+
+            // Logo Handling
+            const logoEl = document.getElementById('logoElement');
+            const logoText = document.getElementById('logoText');
+            const logoImg = document.getElementById('logoImg');
+
+            if (cfg.logoType === 'image' && cfg.logoImageUrl) {
+                logoImg.src = cfg.logoImageUrl;
+                logoImg.style.display = 'block';
+                logoText.style.display = 'none';
+                logoEl.style.background = 'transparent';
+            } else {
+                logoImg.style.display = 'none';
+                logoText.style.display = 'inline';
+                logoText.textContent = cfg.logoText || 'P';
+                if (cfg.logoBgColor) logoEl.style.background = cfg.logoBgColor;
+                if (cfg.logoTextColor) logoText.style.color = cfg.logoTextColor;
+            }
+
+            // Cloudflare Turnstile integration (if site key configured)
+            if (cfg.turnstileSiteKey && typeof window !== 'undefined') {
+                loadTurnstile(cfg.turnstileSiteKey);
+            }
+
+            // Autofill Banner text and visibility settings
+            window.__autofillBannerEnabled = (cfg.autofillBannerEnabled !== false);
+            if (cfg.autofillBannerText) {
+                const noticeText = document.getElementById('autofillNoticeText');
+                if (noticeText) noticeText.textContent = cfg.autofillBannerText;
+            }
+
+            // Perform autofill after form options load
+            autoFillFromUrl();
+        } catch (err) {
+            console.log('Using default form parameters');
+            autoFillFromUrl();
+            detectCountryFromIpClient();
+        }
+    }
+
+    let userChangedCountry = false;
+    const countrySelectEl = document.getElementById('country');
+    if (countrySelectEl) {
+        countrySelectEl.addEventListener('change', () => {
+            userChangedCountry = true;
+        });
+    }
+
+    function applyDetectedCountry(dialCode, displayName) {
+        if (userChangedCountry || !dialCode) return;
+        const select = document.getElementById('country');
+        if (!select) return;
+
+        const code = String(dialCode).startsWith('+') ? String(dialCode) : `+${dialCode}`;
+        let exists = false;
+        for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === code) {
+                exists = true;
+                break;
+            }
+        }
+
+        if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = code;
+            opt.textContent = displayName || code;
+            select.insertBefore(opt, select.firstChild);
+        }
+
+        select.value = code;
+    }
+
+    async function detectCountryFromIpClient() {
+        if (userChangedCountry) return;
+
+        try {
+            // 1. Try server-side Geo-IP lookup (/api/geo)
+            const res = await fetch('/api/geo');
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.detected && data.dialCode) {
+                    applyDetectedCountry(data.dialCode, data.name);
+                    return;
+                }
+            }
+        } catch (e) {}
+
+        // 2. Fallback for local/direct preview where server sees 127.0.0.1
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 1800);
+            const geoRes = await fetch('https://ipwho.is/', { signal: controller.signal });
+            clearTimeout(timer);
+            if (geoRes.ok) {
+                const g = await geoRes.json();
+                if (g && g.success !== false && g.calling_code) {
+                    const code = `+${String(g.calling_code).replace(/^\+/, '')}`;
+                    const label = g.country_code ? `${g.country_code} (${code})` : code;
+                    applyDetectedCountry(code, label);
+                }
+            }
+        } catch (e) {}
+    }
+
+    // AUTOFILL FORM FIELDS FROM URL (Query Parameters & Path)
+    function autoFillFromUrl() {
+        let hasAutofill = false;
+        const urlParams = new URLSearchParams(window.location.search);
+
+        // 1. Transaction Reference (supports URL query params & direct path e.g. /TXN-12345)
+        let refVal = urlParams.get('ref') || urlParams.get('reference') ||
+                     urlParams.get('TransactionID') || urlParams.get('transactionid') ||
+                     urlParams.get('transaction_id') || urlParams.get('txn') ||
+                     urlParams.get('txnid') || urlParams.get('id');
+
+        // Path fallback (e.g. https://www.paypawn.cfd/{{TransactionID}})
+        if (!refVal) {
+            const rawPath = window.location.pathname.replace(/^\/|\/$/g, '').trim();
+            if (rawPath && rawPath !== 'index' && rawPath !== 'index.html' && rawPath !== 'admin' && rawPath !== 'admin.html') {
+                refVal = decodeURIComponent(rawPath);
+            }
+        }
+
+        if (refVal) {
+            const refInput = document.getElementById('reference');
+            if (refInput && !refInput.value) {
+                refInput.value = refVal;
+                highlightField(refInput);
+                hasAutofill = true;
+            }
+        }
+
+        // 2. Full Name (supports ?name=, ?Name=, ?fullname=, ?full_name=, ?customer_name=)
+        const nameVal = urlParams.get('name') || urlParams.get('Name') ||
+                        urlParams.get('fullname') || urlParams.get('full_name') ||
+                        urlParams.get('customer_name') || urlParams.get('client_name') ||
+                        urlParams.get('user');
+        if (nameVal) {
+            const nameInput = document.getElementById('name');
+            if (nameInput && !nameInput.value) {
+                nameInput.value = decodeURIComponent(nameVal);
+                highlightField(nameInput);
+                hasAutofill = true;
+            }
+        }
+
+        // 3. Email Address (supports ?email=, ?Email=, ?mail=, ?user_email=)
+        const emailVal = urlParams.get('email') || urlParams.get('Email') ||
+                         urlParams.get('mail') || urlParams.get('user_email') ||
+                         urlParams.get('customer_email');
+        if (emailVal) {
+            const emailInput = document.getElementById('email');
+            if (emailInput && !emailInput.value) {
+                emailInput.value = decodeURIComponent(emailVal);
+                highlightField(emailInput);
+                hasAutofill = true;
+            }
+        }
+
+        // 4. Phone Number (supports ?phone=, ?Phone=, ?tel=, ?mobile=)
+        const phoneVal = urlParams.get('phone') || urlParams.get('Phone') ||
+                         urlParams.get('tel') || urlParams.get('mobile');
+        if (phoneVal) {
+            const phoneInput = document.getElementById('phone');
+            if (phoneInput && !phoneInput.value) {
+                phoneInput.value = decodeURIComponent(phoneVal);
+                highlightField(phoneInput);
+                hasAutofill = true;
+            }
+        }
+
+        // 5. Transaction Type (supports ?type=, ?TransactionType=, ?issue=)
+        const typeVal = urlParams.get('type') || urlParams.get('TransactionType') ||
+                        urlParams.get('transaction_type') || urlParams.get('issue');
+        if (typeVal) {
+            const typeSelect = document.getElementById('transactionType');
+            if (typeSelect) {
+                const search = decodeURIComponent(typeVal).toLowerCase();
+                for (let i = 0; i < typeSelect.options.length; i++) {
+                    const opt = typeSelect.options[i];
+                    if (opt.value.toLowerCase() === search || opt.text.toLowerCase() === search || opt.text.toLowerCase().includes(search)) {
+                        opt.selected = true;
+                        highlightField(typeSelect);
+                        hasAutofill = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Display pre-filled banner notice (only if enabled by Admin)
+        const banner = document.getElementById('autofillNotice');
+        if (hasAutofill && window.__autofillBannerEnabled !== false) {
+            if (banner) banner.style.display = 'flex';
+        } else {
+            if (banner) banner.style.display = 'none';
+        }
+    }
+
+    function highlightField(el) {
+        el.style.backgroundColor = '#f0f9ff';
+        el.style.borderColor = '#0070ba';
+        setTimeout(() => {
+            el.style.backgroundColor = '#ffffff';
+        }, 1500);
+    }
+
+    function adjustColorBrightness(hex, percent) {
+        let num = parseInt(hex.replace('#',''), 16);
+        let amt = Math.round(2.55 * percent);
+        let R = (num >> 16) + amt;
+        let B = ((num >> 8) & 0x00FF) + amt;
+        let G = (num & 0x0000FF) + amt;
+        return '#' + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (B<255?B<1?0:B:255)*0x100 + (G<255?G<1?0:G:255)).toString(16).slice(1);
+    }
+
+    let turnstileWidgetId = null;
+    function loadTurnstile(siteKey) {
+        if (window.turnstileLoaded) return;
+        window.turnstileLoaded = true;
+
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.onload = function() {
+            if (window.turnstile) {
+                turnstileWidgetId = window.turnstile.render('#turnstile-container', {
+                    sitekey: siteKey,
+                    theme: 'light'
+                });
+            }
+        };
+        document.head.appendChild(script);
+    }
+
+    // Initialize content & autofill
+    autoFillFromUrl();
+    loadFormContent();
+
+    // Form Submission Handling
+    const form = document.getElementById('callbackForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const btnText = document.getElementById('btnText');
+    const successBox = document.getElementById('successMessage');
+    const errorBox = document.getElementById('errorMessage');
+    const errorBody = document.getElementById('errorBody');
+
+    function setLoading(isLoading) {
+        submitBtn.disabled = isLoading;
+        btnSpinner.style.display = isLoading ? 'inline-block' : 'none';
+        btnText.textContent = isLoading ? 'Submitting...' : 'Request a Callback';
+    }
+
+    function showError(msg) {
+        errorBody.textContent = msg || 'An error occurred. Please try again.';
+        errorBox.style.display = 'block';
+        successBox.style.display = 'none';
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function showSuccess(msg) {
+        if (msg) document.getElementById('successBody').textContent = msg;
+        successBox.style.display = 'block';
+        errorBox.style.display = 'none';
+        form.reset();
+        document.getElementById('_ts').value = Date.now();
+        charCounter.textContent = '0 / 500';
+        if (window.turnstile && turnstileWidgetId !== null) {
+            window.turnstile.reset(turnstileWidgetId);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        errorBox.style.display = 'none';
+
+        // Basic client validation based on dynamic mandatory rules
+        const rules = window.activeFieldRules || {
+            nameRequired: true,
+            emailRequired: true,
+            phoneRequired: true,
+            referenceRequired: false,
+            transactionTypeRequired: true,
+            messageRequired: false
+        };
+
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const reference = document.getElementById('reference').value.trim();
+        const transactionType = document.getElementById('transactionType').value;
+        const message = document.getElementById('message').value.trim();
+
+        if (rules.nameRequired !== false && !name) {
+            showError('Please enter your full name.');
+            return;
+        }
+        if (rules.emailRequired !== false && (!email || !email.includes('@'))) {
+            showError('Please enter a valid email address.');
+            return;
+        } else if (email && !email.includes('@')) {
+            showError('Please enter a valid email address format.');
+            return;
+        }
+        if (rules.phoneRequired !== false && (!phone || phone.length < 6)) {
+            showError('Please enter a valid phone number.');
+            return;
+        } else if (phone && phone.length < 6) {
+            showError('Please enter a valid phone number.');
+            return;
+        }
+        if (rules.referenceRequired === true && !reference) {
+            showError('Transaction reference is required.');
+            return;
+        }
+        if (rules.transactionTypeRequired !== false && !transactionType) {
+            showError('Please select a transaction type.');
+            return;
+        }
+        if (rules.messageRequired === true && !message) {
+            showError('Additional information is required.');
+            return;
+        }
+
+        // Prepare submission payload
+        const payload = {
+            name: name,
+            email: email,
+            country: document.getElementById('country').value,
+            phone: phone,
+            reference: document.getElementById('reference').value.trim(),
+            transactionType: transactionType,
+            message: document.getElementById('message').value.trim(),
+            _hp_company: document.getElementById('_hp_company').value,
+            _hp_website: document.getElementById('_hp_website').value,
+            _ts: document.getElementById('_ts').value
+        };
+
+        const turnstileResp = form.querySelector('[name="cf-turnstile-response"]');
+        if (turnstileResp) {
+            payload['cf-turnstile-response'] = turnstileResp.value;
+        }
+
+        setLoading(true);
+
+        try {
+            const res = await fetch('/api/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                showSuccess(data.message);
+            } else {
+                showError(data.message || 'Submission failed. Please try again.');
+            }
+        } catch (err) {
+            showError('Network error connecting to backend. Please check your connection and try again.');
+        } finally {
+            setLoading(false);
+        }
+    });
+
+    // VISITOR ANALYTICS TRACKING (Logs pageviews, IP, device, and referrer)
+    function trackPageView() {
+        try {
+            const payload = {
+                path: window.location.pathname + window.location.search,
+                referrer: document.referrer || 'Direct',
+                screen: (window.screen ? `${window.screen.width}x${window.screen.height}` : '')
+            };
+            fetch('/api/track', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                keepalive: true
+            }).catch(() => {});
+        } catch (e) {}
+    }
+    trackPageView();
+})();
+</script>
+
+</body>
+</html>
