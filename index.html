@@ -1212,12 +1212,16 @@
                 body: JSON.stringify(payload)
             });
 
-            const data = await res.json();
+            const rawText = await res.text();
+            let data = null;
+            try { data = JSON.parse(rawText); } catch (e) {}
 
-            if (res.ok && data.success) {
+            if (res.ok && data && data.success) {
                 showSuccess(data.message);
+            } else if (data && data.message) {
+                showError(data.message);
             } else {
-                showError(data.message || 'Submission failed. Please try again.');
+                showError(`Backend API unreachable (HTTP ${res.status}). If hosted on Netlify, deploy via GitHub or Netlify CLI (not browser Netlify Drop) so /api functions run.`);
             }
         } catch (err) {
             showError('Network error connecting to backend. Please check your connection and try again.');

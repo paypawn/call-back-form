@@ -19,8 +19,7 @@ CALLBACKFORM/
 ├── schema.sql               # Optional SQL setup script for Supabase / PostgreSQL
 ├── README.md                # Complete documentation and setup guide
 ├── netlify/
-│   └── functions/
-│       └── api.js           # Netlify Functions router bridging /api/* to all handlers
+│   └── functions/           # Individual Netlify Functions (auth, content, submit, leads, track, analytics, geo, send-email)
 └── api/
     ├── auth.js              # Admin login & HMAC token verification
     ├── content.js           # Public & Admin content, branding, and autofill banner API
@@ -145,7 +144,7 @@ Use `callback-form-github.zip`:
      git push -u origin main
      ```
 4. **Connect that GitHub repo to ANY free platform** (1-click auto-deploy):
-   - **Netlify**: *Add new site* &rarr; *Import an existing project* &rarr; *GitHub* (auto-reads `netlify.toml` + installs `nodemailer` + builds `netlify/functions/api.js`).
+   - **Netlify**: *Add new site* &rarr; *Import an existing project* &rarr; *GitHub* (auto-reads `netlify.toml` + installs `nodemailer` + builds `netlify/functions/`).
    - **Vercel**: *Add New Project* &rarr; *Import Git Repository* (auto-reads `vercel.json` + `/api/*.js`).
    - **Render / Railway / Koyeb / Zeabur**: *New Web Service* &rarr; *Connect GitHub* &rarr; Build Command: `npm install`, Start Command: `npm start` (auto-runs `server.js`).
 5. **Add Environment Variables** in your chosen platform's dashboard:

@@ -1663,13 +1663,18 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ password: pass })
             });
-            const data = await res.json();
-            if (res.ok && data.token) {
+            const rawText = await res.text();
+            let data = null;
+            try { data = JSON.parse(rawText); } catch (e) {}
+
+            if (res.ok && data && data.token) {
                 setAuthToken(data.token);
                 showDashboardView();
                 loadDashboardData();
+            } else if (data && data.message) {
+                alert(data.message);
             } else {
-                alert(data.message || 'Incorrect password.');
+                alert(`Authentication endpoint error (HTTP ${res.status}). If hosted on Netlify, deploy via GitHub or Netlify CLI instead of Netlify Drop so serverless functions are built.`);
             }
         } catch (err) {
             alert('Failed to connect to authentication server.');
